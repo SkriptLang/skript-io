@@ -1,0 +1,78 @@
+package org.skriptlang.skriptio.utility.web;
+
+import org.jetbrains.annotations.NotNull;
+import org.skriptlang.skriptio.SkriptIO;
+import org.skriptlang.skriptio.event.VisitWebsiteEvent;
+import org.skriptlang.skriptio.utility.Writable;
+
+import java.io.Closeable;
+import java.io.IOException;
+import java.io.OutputStream;
+import java.util.List;
+
+public record OutgoingResponse(VisitWebsiteEvent event, com.sun.net.httpserver.HttpExchange exchange)
+    implements Writable, Closeable, Response {
+
+    @Override
+    public String getMethod() {
+        return exchange.getRequestMethod();
+    }
+
+    @Override
+    public String getContentType() {
+        return null;
+    }
+
+    @Override
+    public void setContentType(String type) {
+        exchange.getResponseHeaders().set("Content-Type", String.valueOf(type));
+    }
+
+    @Override
+    public String getHeader(String header) {
+        List<String> strings = exchange.getResponseHeaders().get(String.valueOf(header));
+        if (strings == null || strings.isEmpty()) {
+            return null;
+        }
+        return strings.getFirst();
+    }
+
+    @Override
+    public void setHeader(String header, String type) {
+        if (header == null) {
+            return;
+        }
+        exchange.getResponseHeaders().set(header, String.valueOf(type));
+    }
+
+    @Override
+    public void close() {
+        exchange.close();
+    }
+
+    @Override
+    public @NotNull OutputStream acquireWriter() {
+        if (event != null && !event.isStatusCodeSet()) {
+            setStatusCode(200);
+        }
+        return exchange.getResponseBody();
+    }
+
+    @Override
+    public int statusCode() {
+        if (event != null) {
+            return event.getStatusCode();
+        }
+        return exchange.getResponseCode();
+    }
+
+    @Override
+    public void setStatusCode(int status) {
+        try {
+            exchange.sendResponseHeaders(status, 0);
+        } catch (IOException ex) {
+            SkriptIO.error(ex);
+        }
+    }
+
+}

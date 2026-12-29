@@ -1,4 +1,4 @@
-main: 'org.skriptlang.skript_io.SkriptIO'
+main: 'org.skriptlang.skriptio.SkriptIO'
 name: 'skript-io'
 version: '1.0.0'
 authors: [ "SkriptLang" ]
