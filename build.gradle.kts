@@ -14,21 +14,21 @@ repositories {
 }
 
 dependencies {
-    implementation("net.kyori:adventure-api:4.16.0")
+    implementation("net.kyori:adventure-api:4.26.1")
     implementation("org.jetbrains:annotations:26.1.0")
     implementation("com.github.Moderocky:Jupiter:1.0.3")
     implementation("com.github.Moderocky:Argo:1.1.4")
 
-    compileOnly("io.papermc.paper:paper-api:1.20.4-R0.1-SNAPSHOT")
-    compileOnly("com.github.SkriptLang:Skript:2.11.2")
+    compileOnly("io.papermc.paper:paper-api:1.21.5-R0.1-SNAPSHOT")
+    compileOnly("com.github.SkriptLang:Skript:2.17.2")
 
-    testImplementation("io.papermc.paper:paper-api:1.20.4-R0.1-SNAPSHOT")
-    testImplementation("com.github.SkriptLang:Skript:2.11.2")
+    testImplementation("io.papermc.paper:paper-api:1.21.5-R0.1-SNAPSHOT")
+    testImplementation("com.github.SkriptLang:Skript:2.17.2")
     testImplementation("junit:junit:4.13.2")
 }
 
 java {
-    toolchain.languageVersion = JavaLanguageVersion.of(21)
+    toolchain.languageVersion = JavaLanguageVersion.of(25)
 }
 
 tasks {
@@ -48,7 +48,7 @@ tasks {
     }
 
     runServer {
-        minecraftVersion("1.20.2")
+        minecraftVersion("1.21.5")
         jvmArgs("-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:6969")
     }
 }
