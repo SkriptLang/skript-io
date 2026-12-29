@@ -1,7 +1,6 @@
 package org.skriptlang.skript_io.event;
 
 import com.sun.net.httpserver.HttpExchange;
-import mx.kenzie.clockwork.io.DataTask;
 import org.bukkit.event.Cancellable;
 import org.bukkit.event.Event;
 import org.bukkit.event.HandlerList;
@@ -60,12 +59,11 @@ public class VisitWebsiteEvent extends Event implements Cancellable {
     public void setStatusCode(int code) {
         if (isStatusCodeSet()) return;
         statusCode = code;
-        SkriptIO.queue().queue(new DataTask() {
-            @Override
-            public void execute() throws IOException {
-                exchange.sendResponseHeaders(code, 0);
-            }
-        });
+        try {
+            exchange.sendResponseHeaders(code, 0);
+        } catch (IOException ex) {
+            SkriptIO.error(ex);
+        }
     }
 
     @Override

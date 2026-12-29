@@ -15,13 +15,11 @@ import org.jetbrains.annotations.Nullable;
 import org.skriptlang.skript_io.SkriptIO;
 import org.skriptlang.skript_io.event.VisitWebsiteEvent;
 import org.skriptlang.skript_io.utility.Readable;
+import org.skriptlang.skript_io.utility.ResourceTransfer;
 import org.skriptlang.skript_io.utility.Writable;
-import org.skriptlang.skript_io.utility.task.TransferTask;
-import org.skriptlang.skript_io.utility.task.WriteTask;
 import org.skriptlang.skript_io.utility.web.OutgoingResponse;
 
 import java.io.InputStream;
-import java.nio.charset.StandardCharsets;
 
 @Name("Outgoing Response")
 @Description("""
@@ -87,11 +85,9 @@ public class ExprOutgoingResponse extends SimpleExpression<OutgoingResponse> {
             }
             for (Object thing : delta) {
                 switch (thing) {
-                    case String string ->
-                        SkriptIO.queue().queue(new WriteTask(writable, string.getBytes(StandardCharsets.UTF_8)));
-                    case InputStream stream ->
-                        SkriptIO.queue().queue(new TransferTask(writable, Readable.simple(stream)));
-                    case Readable readable -> SkriptIO.queue().queue(new TransferTask(writable, readable));
+                    case String string -> writable.write(string);
+                    case InputStream stream -> ResourceTransfer.transfer(Readable.simple(stream), writable);
+                    case Readable readable -> ResourceTransfer.transfer(readable, writable);
                     case null, default -> {}
                 }
             }

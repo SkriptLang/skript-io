@@ -11,8 +11,8 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.skriptlang.skript_io.SkriptIO;
 import org.skriptlang.skript_io.utility.Readable;
+import org.skriptlang.skript_io.utility.ResourceTransfer;
 import org.skriptlang.skript_io.utility.Writable;
-import org.skriptlang.skript_io.utility.task.TransferTask;
 
 import java.io.File;
 import java.net.URI;
@@ -65,17 +65,14 @@ public class EffTransfer extends Effect {
         }
         if (path) {
             File file = SkriptIO.file(pathExpression.getSingle(event));
-            if (file == null || !file.isFile()) {
-                return;
-            }
-            SkriptIO.queue().queue(TransferTask.forFile(file, target));
+            ResourceTransfer.transfer(file, target);
             return;
         }
         Readable source = sourceExpression.getSingle(event);
         if (source == null) {
             return;
         }
-        SkriptIO.queue().queue(new TransferTask(target, source));
+        ResourceTransfer.transfer(source, target);
     }
 
     @Override

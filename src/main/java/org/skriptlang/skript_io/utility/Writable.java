@@ -3,7 +3,6 @@ package org.skriptlang.skript_io.utility;
 import org.jetbrains.annotations.NotNull;
 import org.skriptlang.skript_io.SkriptIO;
 import org.skriptlang.skript_io.format.Format;
-import org.skriptlang.skript_io.utility.task.WriteTask;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -24,11 +23,19 @@ public interface Writable extends Resource {
     }
 
     default void write(String text) {
-        SkriptIO.queue().queue(new WriteTask(this, text.getBytes(StandardCharsets.UTF_8)));
+        try (OutputStream stream = new NonClosingOutputStream(acquireWriter())) {
+            stream.write(text.getBytes(StandardCharsets.UTF_8));
+        } catch (IOException ex) {
+            SkriptIO.error(ex);
+        }
     }
 
     default void clear() {
-        SkriptIO.queue().queue(new WriteTask(this, new byte[0]));
+        try (OutputStream stream = new NonClosingOutputStream(acquireWriter())) {
+            stream.write(new byte[0]);
+        } catch (IOException ex) {
+            SkriptIO.error(ex);
+        }
     }
 
     @NotNull

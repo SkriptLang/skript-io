@@ -1,7 +1,6 @@
 package org.skriptlang.skript_io.utility.web;
 
 import com.sun.net.httpserver.HttpServer;
-import mx.kenzie.clockwork.io.DataTask;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.skriptlang.skript_io.SkriptIO;
@@ -15,7 +14,7 @@ import java.util.Map;
 public class WebServer {
 
     public static final int DEFAULT_PORT = 80,
-        DEFAULT_BACKLOG = 0, MAX_DATA_LENGTH = 64_000_000; // todo config option for these?
+        DEFAULT_BACKLOG = 0, MAX_DATA_LENGTH = 64_000_000;
     protected static final Map<Integer, WebServer> servers = new HashMap<>();
     protected final int port;
     private final Map<URI, PostHandler> handlers;
@@ -27,43 +26,59 @@ public class WebServer {
     }
 
     public static @Nullable WebServer get(int port) {
-        return servers.get(port);
+        synchronized (servers) {
+            return servers.get(port);
+        }
     }
 
     public static @NotNull WebServer getOrCreate(int port) {
-        WebServer current = servers.get(port);
-        if (current != null) return current;
-        WebServer server = new WebServer(port);
-        servers.put(port, server);
-        return server;
+        synchronized (servers) {
+            WebServer current = servers.get(port);
+            if (current != null) {
+                return current;
+            }
+            WebServer server = new WebServer(port);
+            servers.put(port, server);
+            return server;
+        }
     }
 
     public void prepareIfNecessary() {
-        if (server == null) prepare();
+        if (server == null) {
+            prepare();
+        }
     }
 
     public void registerHandler(URI uri, PostHandler handler) {
-        if (handlers.containsKey(uri) && server != null) server.removeContext(uri.toString());
+        if (handlers.containsKey(uri) && server != null) {
+            server.removeContext(uri.toString());
+        }
         handlers.put(uri, handler);
-        if (server == null) return;
+        if (server == null) {
+            return;
+        }
         server.createContext(uri.toString(), handler);
     }
 
     public void closeHandler(URI uri) {
-        if (!handlers.containsKey(uri)) return;
+        if (!handlers.containsKey(uri)) {
+            return;
+        }
         handlers.remove(uri);
-        if (server == null) return;
+        if (server == null) {
+            return;
+        }
         server.removeContext(uri.toString());
     }
 
     public void prepare() {
-        if (server != null) server.stop(0);
+        if (server != null) {
+            server.stop(0);
+        }
         try {
-            server = HttpServer.create(new InetSocketAddress(port), DEFAULT_BACKLOG);
+            server = com.sun.net.httpserver.HttpServer.create(new InetSocketAddress(port), DEFAULT_BACKLOG);
             for (Map.Entry<URI, PostHandler> entry : handlers.entrySet()) {
-                URI uri = entry.getKey();
-                PostHandler handler = entry.getValue();
-                server.createContext(uri.toString(), handler);
+                server.createContext(entry.getKey().toString(), entry.getValue());
             }
             server.setExecutor(null);
             server.start();
@@ -73,13 +88,14 @@ public class WebServer {
     }
 
     public void closeAll() {
-        SkriptIO.queue().queue(new DataTask() {
-            @Override
-            public void execute() {
-                server.stop(10);
-                handlers.clear();
-            }
-        });
+        if (server != null) {
+            server.stop(10);
+            server = null;
+        }
+        handlers.clear();
+        synchronized (servers) {
+            servers.remove(port, this);
+        }
     }
 
 }

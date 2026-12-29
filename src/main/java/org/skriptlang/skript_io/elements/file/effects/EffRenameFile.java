@@ -10,11 +10,12 @@ import org.bukkit.event.Event;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.skriptlang.skript_io.SkriptIO;
-import org.skriptlang.skript_io.utility.file.FileController;
-import org.skriptlang.skript_io.utility.task.MoveTask;
 
 import java.io.File;
+import java.io.IOException;
 import java.net.URI;
+import java.nio.file.Files;
+import java.nio.file.Path;
 
 @Name("Rename File")
 @Description("Renames a file or directory. To rename a directory please use the 'move' effect.")
@@ -45,18 +46,19 @@ public class EffRenameFile extends Effect {
     protected void execute(@NotNull Event event) {
         URI uri = pathExpression.getSingle(event);
         String name = stringExpression.getSingle(event);
-        if (name == null || name.isBlank()) {
-            return;
-        }
-        if (uri == null) {
+        if (uri == null || name == null || name.isBlank()) {
             return;
         }
         File file = SkriptIO.file(uri);
-        if (file == null) {
+        if (file == null || file.isDirectory()) {
             return;
         }
-        FileController.flagDirty(file);
-        SkriptIO.queue().queue(new MoveTask(file, name));
+        try {
+            Path from = file.toPath();
+            Files.move(from, from.resolveSibling(name));
+        } catch (IOException ex) {
+            SkriptIO.error(ex);
+        }
     }
 
     @Override

@@ -3,9 +3,7 @@ package org.skriptlang.skript_io.elements.web.effects;
 import ch.njol.skript.Skript;
 import ch.njol.skript.doc.*;
 import ch.njol.skript.lang.*;
-import ch.njol.skript.util.AsyncEffect;
 import ch.njol.util.Kleenean;
-import mx.kenzie.clockwork.io.DataTask;
 import org.bukkit.event.Event;
 import org.jetbrains.annotations.NotNull;
 import org.skriptlang.skript_io.SkriptIO;
@@ -15,6 +13,7 @@ import org.skriptlang.skript_io.utility.web.IncomingResponse;
 import org.skriptlang.skript_io.utility.web.OutgoingRequest;
 
 import java.io.IOException;
+import java.util.Collections;
 import java.util.Map;
 import java.util.Stack;
 import java.util.WeakHashMap;
@@ -39,9 +38,9 @@ import java.util.WeakHashMap;
     # {_result::*} is available here
     """)
 @Since("1.0.0")
-public class EffAcceptResponse extends AsyncEffect {
+public class EffAcceptResponse extends Effect {
 
-    private static final Map<Event, Stack<IncomingResponse>> responseMap = new WeakHashMap<>();
+    private static final Map<Event, Stack<IncomingResponse>> responseMap = Collections.synchronizedMap(new WeakHashMap<>());
 
     static {
         if (!SkriptIO.isTestMode())
@@ -55,30 +54,22 @@ public class EffAcceptResponse extends AsyncEffect {
     @Override
     public boolean init(Expression<?>[] expressions, int matchedPattern, Kleenean delayed,
                         SkriptParser.ParseResult result) {
-        getParser().setHasDelayBefore(Kleenean.TRUE);
         return true;
     }
 
     @Override
     protected void execute(@NotNull Event event) {
-        SkriptIO.remoteQueue().queue(new DataTask() {
-            @Override
-            public void execute() {
-                OutgoingRequest request = SecOpenRequest.getCurrentRequest(event);
-                if (request == null) {
-                    return;
-                }
-
-                try {
-                    request.exchange().connect();
-                } catch (IOException ex) {
-                    SkriptIO.error(ex);
-                    return;
-                }
-                IncomingResponse response = new IncomingResponse(request.exchange());
-                push(event, response);
-            }
-        }).await();
+        OutgoingRequest request = SecOpenRequest.getCurrentRequest(event);
+        if (request == null) {
+            return;
+        }
+        try {
+            request.exchange().connect();
+        } catch (IOException ex) {
+            SkriptIO.error(ex);
+            return;
+        }
+        push(event, new IncomingResponse(request.exchange()));
     }
 
     @Override
@@ -90,44 +81,37 @@ public class EffAcceptResponse extends AsyncEffect {
         if (event == null) {
             return null;
         }
-        Stack<IncomingResponse> stack = responseMap.get(event);
-        if (stack == null || stack.isEmpty()) {
-            return null;
+        synchronized (responseMap) {
+            Stack<IncomingResponse> stack = responseMap.get(event);
+            return stack == null || stack.isEmpty() ? null : stack.peek();
         }
-
-        IncomingResponse response = stack.peek();
-        if (stack.isEmpty()) {
-            responseMap.remove(event);
-        }
-
-        return response;
     }
 
     private static void push(Event event, IncomingResponse request) {
         if (event == null || request == null) {
             return;
         }
-        Stack<IncomingResponse> stack;
-        responseMap.putIfAbsent(event, new Stack<>());
-        stack = responseMap.get(event);
-        assert stack != null;
-        stack.push(request);
+        synchronized (responseMap) {
+            responseMap.computeIfAbsent(event, ignored -> new Stack<>()).push(request);
+        }
     }
 
     public static void pop(Event event) {
         if (event == null) {
             return;
         }
-        Stack<IncomingResponse> stack = responseMap.get(event);
-        if (stack == null) {
-            return;
+        IncomingResponse response;
+        synchronized (responseMap) {
+            Stack<IncomingResponse> stack = responseMap.get(event);
+            if (stack == null || stack.isEmpty()) {
+                return;
+            }
+            response = stack.pop();
+            if (stack.isEmpty()) {
+                responseMap.remove(event);
+            }
         }
-        if (stack.isEmpty()) {
-            responseMap.remove(event);
-        } else {
-            IncomingResponse response = stack.pop();
-            response.close();
-        }
+        response.close();
     }
 
 }

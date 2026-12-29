@@ -4,7 +4,6 @@ import org.jetbrains.annotations.NotNull;
 import org.skriptlang.skript_io.SkriptIO;
 import org.skriptlang.skript_io.event.VisitWebsiteEvent;
 import org.skriptlang.skript_io.utility.Writable;
-import org.skriptlang.skript_io.utility.task.CloseTask;
 
 import java.io.Closeable;
 import java.io.IOException;
@@ -32,31 +31,38 @@ public record OutgoingResponse(VisitWebsiteEvent event, com.sun.net.httpserver.H
     @Override
     public String getHeader(String header) {
         List<String> strings = exchange.getResponseHeaders().get(String.valueOf(header));
-        if (strings == null || strings.isEmpty()) return null;
+        if (strings == null || strings.isEmpty()) {
+            return null;
+        }
         return strings.getFirst();
     }
 
     @Override
     public void setHeader(String header, String type) {
-        if (header == null) return;
+        if (header == null) {
+            return;
+        }
         exchange.getResponseHeaders().set(header, String.valueOf(type));
     }
 
     @Override
     public void close() {
-        SkriptIO.queue(new CloseTask(exchange));
+        exchange.close();
     }
 
     @Override
     public @NotNull OutputStream acquireWriter() {
-        if (event != null && !event.isStatusCodeSet())
+        if (event != null && !event.isStatusCodeSet()) {
             setStatusCode(200);
+        }
         return exchange.getResponseBody();
     }
 
     @Override
     public int statusCode() {
-        if (event != null) return event.getStatusCode();
+        if (event != null) {
+            return event.getStatusCode();
+        }
         return exchange.getResponseCode();
     }
 

@@ -1,28 +1,20 @@
 package org.skriptlang.skript_io.utility;
 
 import ch.njol.skript.lang.TriggerItem;
-import mx.kenzie.clockwork.io.IOQueue;
 import org.bukkit.event.Event;
 import org.jetbrains.annotations.Nullable;
 import org.skriptlang.skript_io.SkriptIO;
-import org.skriptlang.skript_io.utility.task.CloseTask;
 
 import java.io.Closeable;
 
-public class DummyCloseTrigger extends TriggerItem {
+public class CloseTrigger extends TriggerItem {
 
     private final Closeable closeable;
     private final @Nullable TriggerItem next;
-    private final IOQueue queue;
 
-    public DummyCloseTrigger(Closeable closeable, @Nullable TriggerItem walk, IOQueue queue) {
+    public CloseTrigger(Closeable closeable, @Nullable TriggerItem next) {
         this.closeable = closeable;
-        next = walk;
-        this.queue = queue;
-    }
-
-    public DummyCloseTrigger(Closeable closeable, @Nullable TriggerItem walk) {
-        this(closeable, walk, SkriptIO.remoteQueue());
+        this.next = next;
     }
 
     @Override
@@ -33,13 +25,17 @@ public class DummyCloseTrigger extends TriggerItem {
 
     @Override
     protected boolean run(Event event) {
-        queue.queue(new CloseTask(closeable));
+        try {
+            closeable.close();
+        } catch (Exception ex) {
+            SkriptIO.error(ex);
+        }
         return true;
     }
 
     @Override
     public String toString(@Nullable Event event, boolean debug) {
-        return "kenzie's illegal closing task";
+        return "close resource";
     }
 
 }

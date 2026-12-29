@@ -1,13 +1,12 @@
 package org.skriptlang.skript_io.utility;
 
-import mx.kenzie.clockwork.io.DataTask;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 import org.skriptlang.skript_io.SkriptIO;
 
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
-import java.util.concurrent.atomic.AtomicReference;
 
 public interface Readable extends Resource {
 
@@ -18,18 +17,13 @@ public interface Readable extends Resource {
     @NotNull
     InputStream acquireReader() throws IOException;
 
-    default String readAll() {
-        AtomicReference<String> reference = new AtomicReference<>();
-        SkriptIO.queue().queue(new DataTask() {
-            @Override
-            public void execute() throws IOException {
-                try (InputStream stream = acquireReader()) {
-                    byte[] bytes = stream.readAllBytes();
-                    reference.set(new String(bytes, StandardCharsets.UTF_8));
-                }
-            }
-        }).await();
-        return reference.get();
+    default @Nullable String readAll() {
+        try (InputStream stream = acquireReader()) {
+            return new String(stream.readAllBytes(), StandardCharsets.UTF_8);
+        } catch (IOException ex) {
+            SkriptIO.error(ex);
+            return null;
+        }
     }
 
 }

@@ -6,12 +6,10 @@ import ch.njol.skript.lang.Effect;
 import ch.njol.skript.lang.Expression;
 import ch.njol.skript.lang.SkriptParser;
 import ch.njol.util.Kleenean;
-import mx.kenzie.clockwork.io.DataTask;
 import org.bukkit.event.Event;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.skriptlang.skript_io.SkriptIO;
-import org.skriptlang.skript_io.utility.file.FileController;
 
 import java.io.File;
 import java.net.URI;
@@ -36,35 +34,22 @@ public class EffDeleteFile extends Effect {
     private Expression<URI> pathExpression;
 
     public static void delete(File file, boolean folder, boolean recursive) {
-        if (file == null) {
+        if (file == null || !file.exists()) {
             return;
         }
-        FileController.flagDirty(file);
-        SkriptIO.queue().queue(new DataTask() {
-            @Override
-            public void execute() {
-                try {
-                    if (!file.exists()) {
-                        return;
-                    }
-                    if (folder) {
-                        if (!file.isDirectory()) {
-                            return;
-                        }
-                        if (recursive) {
-                            emptyDirectory(file);
-                        }
-                    } else if (!file.isFile()) {
-                        return;
-                    }
-                    boolean result = file.delete();
-                    assert result : "File '" + file + "' was not deleted.";
-                } finally {
-                    FileController.flagClean(file);
-                }
+        if (folder) {
+            if (!file.isDirectory()) {
+                return;
             }
-        });
-
+            if (recursive) {
+                emptyDirectory(file);
+            }
+        } else if (!file.isFile()) {
+            return;
+        }
+        if (!file.delete()) {
+            SkriptIO.error("File '" + file + "' was not deleted.");
+        }
     }
 
     protected static void emptyDirectory(File file) {
@@ -76,8 +61,9 @@ public class EffDeleteFile extends Effect {
             if (child.isDirectory()) {
                 emptyDirectory(child);
             }
-            boolean result = child.delete();
-            assert result : "Inner file '" + file + "' was not deleted.";
+            if (!child.delete()) {
+                SkriptIO.error("Inner file '" + child + "' was not deleted.");
+            }
         }
     }
 

@@ -11,7 +11,6 @@ import org.skriptlang.skript_io.SkriptIO;
 import org.skriptlang.skript_io.utility.Readable;
 import org.skriptlang.skript_io.utility.Writable;
 import org.skriptlang.skript_io.utility.file.FileController;
-import org.skriptlang.skript_io.utility.task.CloseTask;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -88,7 +87,10 @@ public class ExprLinesOfFile extends SimplePropertyExpression<Readable, String> 
             try {
                 String string = reader.readLine();
                 if (string == null) {
-                    SkriptIO.queue().queue(new CloseTask(reader));
+                    try {
+                        reader.close();
+                    } catch (IOException ignored) {
+                    }
                     return false;
                 }
                 nextLine.set(string);

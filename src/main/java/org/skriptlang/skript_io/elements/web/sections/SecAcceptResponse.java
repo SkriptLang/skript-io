@@ -10,18 +10,18 @@ import ch.njol.skript.lang.SkriptParser;
 import ch.njol.skript.lang.TriggerItem;
 import ch.njol.skript.variables.Variables;
 import ch.njol.util.Kleenean;
-import mx.kenzie.clockwork.io.DataTask;
 import org.bukkit.Bukkit;
 import org.bukkit.event.Event;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.skriptlang.skript_io.SkriptIO;
-import org.skriptlang.skript_io.utility.DummyCloseTrigger;
+import org.skriptlang.skript_io.utility.CloseTrigger;
 import org.skriptlang.skript_io.utility.Readable;
 import org.skriptlang.skript_io.utility.web.IncomingResponse;
 import org.skriptlang.skript_io.utility.web.OutgoingRequest;
 
 import java.io.IOException;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Stack;
@@ -49,7 +49,7 @@ import java.util.WeakHashMap;
 @Since("1.0.0")
 public class SecAcceptResponse extends EffectSection {
 
-    private static final Map<Event, Stack<IncomingResponse>> requestMap = new WeakHashMap<>();
+    private static final Map<Event, Stack<IncomingResponse>> requestMap = Collections.synchronizedMap(new WeakHashMap<>());
 
     static {
         if (false)
@@ -125,12 +125,7 @@ public class SecAcceptResponse extends EffectSection {
         OutgoingRequest request = SecOpenRequest.getCurrentRequest(event);
         Object variables = Variables.copyLocalVariables(event);
         TriggerItem next = walk(event, false);
-        SkriptIO.remoteQueue().queue(new DataTask() {
-            @Override
-            public void execute() {
-                SecAcceptResponse.this.execute(event, request, variables, next);
-            }
-        });
+        execute(event, request, variables, next);
         return null;
     }
 
@@ -161,7 +156,7 @@ public class SecAcceptResponse extends EffectSection {
                     Variables.setLocalVariables(event, variables);
                 }
                 if (last != null) {
-                    last.setNext(new DummyCloseTrigger(request, next) {
+                    last.setNext(new CloseTrigger(request, next) {
                         @Override
                         protected boolean run(Event e) {
                             response.close();

@@ -4,25 +4,23 @@ import org.bukkit.event.Event;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.skriptlang.skript_io.SkriptIO;
+import org.skriptlang.skript_io.utility.NonClosingOutputStream;
 import org.skriptlang.skript_io.utility.Readable;
 import org.skriptlang.skript_io.utility.Resource;
 import org.skriptlang.skript_io.utility.Writable;
-import org.skriptlang.skript_io.utility.task.AppendTask;
-import org.skriptlang.skript_io.utility.task.ReadLineTask;
 
 import java.io.*;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.*;
-import java.util.concurrent.atomic.AtomicReference;
 
 public class FileController implements Closeable, Resource, Readable, Writable {
 
     public static final int READ = 0x0001, WRITE = 0x0010;
 
     private static final Map<File, FileController> handlers = new HashMap<>();
-    private static final Map<Event, Stack<FileController>> current = new WeakHashMap<>();
+    private static final Map<Event, Stack<FileController>> current = Collections.synchronizedMap(new WeakHashMap<>());
 
     protected final File file;
     protected volatile boolean open;
@@ -36,39 +34,47 @@ public class FileController implements Closeable, Resource, Readable, Writable {
     }
 
     public static @Nullable FileController currentSection(Event event) {
-        if (!current.containsKey(event)) return null;
-        return current.get(event).peek();
+        synchronized (current) {
+            Stack<FileController> stack = current.get(event);
+            return stack == null ? null : stack.peek();
+        }
     }
 
     public static void push(Event event, @NotNull FileController controller) {
-        Stack<FileController> stack;
-        if (!current.containsKey(event)) current.put(event, stack = new Stack<>());
-        else stack = current.get(event);
-        assert stack != null;
-        stack.push(controller);
+        synchronized (current) {
+            current.computeIfAbsent(event, ignored -> new Stack<>()).push(controller);
+        }
     }
 
     public static void pop(Event event) {
-        Stack<FileController> stack;
-        if (!current.containsKey(event)) return;
-        else stack = current.get(event);
-        assert stack != null;
-        stack.pop();
-        if (stack.isEmpty()) current.remove(event);
+        synchronized (current) {
+            Stack<FileController> stack = current.get(event);
+            if (stack == null) {
+                return;
+            }
+            stack.pop();
+            if (stack.isEmpty()) {
+                current.remove(event);
+            }
+        }
     }
 
     public static FileController getController(@NotNull File file, int mode) {
         synchronized (handlers) {
-            FileController current = handlers.get(file), other;
-            if (current != null && current.open) return current;
-            other = new FileController(file);
-            handlers.put(file, other);
-            return other;
+            FileController existing = handlers.get(file);
+            if (existing != null && existing.open) {
+                return existing;
+            }
+            FileController controller = new FileController(file);
+            handlers.put(file, controller);
+            return controller;
         }
     }
 
     protected static void close(FileController controller) {
-        if (controller == null) return;
+        if (controller == null) {
+            return;
+        }
         synchronized (handlers) {
             handlers.remove(controller.file, controller);
         }
@@ -76,28 +82,12 @@ public class FileController implements Closeable, Resource, Readable, Writable {
 
     public static long sizeOf(File file) {
         try {
-            if (file == null) return 0;
+            if (file == null) {
+                return 0;
+            }
             return Files.size(file.toPath());
         } catch (IOException ex) {
             return -1;
-        }
-    }
-
-    public static boolean isDirty(File file) {
-        synchronized (handlers) {
-            return handlers.containsKey(file);
-        }
-    }
-
-    public static void flagDirty(File file) {
-        synchronized (handlers) {
-            handlers.putIfAbsent(file, null);
-        }
-    }
-
-    public static void flagClean(File file) {
-        synchronized (handlers) {
-            handlers.remove(file, null);
         }
     }
 
@@ -110,11 +100,20 @@ public class FileController implements Closeable, Resource, Readable, Writable {
         closed = true;
         try {
             appending = false;
-            if (output != null) try {
-                output.flush();
-                output.close();
-            } finally {
-                if (input != null) input.close();
+            if (output != null) {
+                try {
+                    output.flush();
+                } finally {
+                    output.close();
+                    output = null;
+                }
+            }
+            if (input != null) {
+                try {
+                    input.close();
+                } finally {
+                    input = null;
+                }
             }
         } finally {
             open = false;
@@ -130,8 +129,8 @@ public class FileController implements Closeable, Resource, Readable, Writable {
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
-        if (o instanceof File file) return this.file.equals(file);
-        else if (o instanceof URI uri) return file.toURI().equals(uri);
+        if (o instanceof File other) return this.file.equals(other);
+        if (o instanceof URI uri) return file.toURI().equals(uri);
         if (!(o instanceof FileController that)) return false;
         return open == that.open && Objects.equals(file, that.file);
     }
@@ -142,7 +141,12 @@ public class FileController implements Closeable, Resource, Readable, Writable {
     }
 
     public void append(String text) {
-        SkriptIO.queue().queue(new AppendTask(this, text.getBytes(StandardCharsets.UTF_8)));
+        // the controller owns and closes the stream
+        try (OutputStream stream = new NonClosingOutputStream(acquireWriter(true))) {
+            stream.write(text.getBytes(StandardCharsets.UTF_8));
+        } catch (IOException ex) {
+            SkriptIO.error(ex);
+        }
     }
 
     @Override
@@ -152,21 +156,25 @@ public class FileController implements Closeable, Resource, Readable, Writable {
 
     public void closeOutput() {
         appending = false;
-        if (output != null) try {
-            output.flush();
-            output.close();
-        } catch (IOException ignore) {
-        } finally {
-            output = null;
+        if (output != null) {
+            try {
+                output.flush();
+                output.close();
+            } catch (IOException ignored) {
+            } finally {
+                output = null;
+            }
         }
     }
 
     public void closeInput() {
-        if (input != null) try {
-            input.close();
-        } catch (IOException ignore) {
-        } finally {
-            input = null;
+        if (input != null) {
+            try {
+                input.close();
+            } catch (IOException ignored) {
+            } finally {
+                input = null;
+            }
         }
     }
 
@@ -176,9 +184,13 @@ public class FileController implements Closeable, Resource, Readable, Writable {
             throw new IOException("File closed.");
         }
         closeOutput();
-        if (restart) closeInput();
-        if (input == null) return input = new FileInputStream(file);
-        else return input;
+        if (restart) {
+            closeInput();
+        }
+        if (input == null) {
+            input = new FileInputStream(file);
+        }
+        return input;
     }
 
     @Override
@@ -192,9 +204,12 @@ public class FileController implements Closeable, Resource, Readable, Writable {
             throw new IOException("File closed.");
         }
         closeInput();
-        if (append && output != null) return output;
+        if (append && output != null) {
+            return output;
+        }
         closeOutput();
-        return output = new FileOutputStream(file, append);
+        output = new FileOutputStream(file, append);
+        return output;
     }
 
     public URI getPath() {
@@ -209,11 +224,23 @@ public class FileController implements Closeable, Resource, Readable, Writable {
         return true;
     }
 
-    public String getLine(int line) {
-        if (!canRead()) return null;
-        AtomicReference<String> reference = new AtomicReference<>();
-        SkriptIO.queue().queue(new ReadLineTask(this, line, reference)).await();
-        return reference.get();
+    public @Nullable String getLine(int line) {
+        if (!canRead()) {
+            return null;
+        }
+        try (BufferedReader reader = new BufferedReader(new InputStreamReader(acquireReader()))) {
+            String text = null;
+            for (int i = 0; i <= line; i++) {
+                text = reader.readLine();
+                if (text == null) {
+                    break;
+                }
+            }
+            return text;
+        } catch (IOException ex) {
+            SkriptIO.error(ex);
+            return null;
+        }
     }
 
 }

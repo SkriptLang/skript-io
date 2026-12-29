@@ -4,7 +4,6 @@ import ch.njol.skript.Skript;
 import ch.njol.skript.classes.ClassInfo;
 import ch.njol.skript.doc.*;
 import ch.njol.skript.lang.*;
-import ch.njol.skript.util.AsyncEffect;
 import ch.njol.skript.variables.Variables;
 import ch.njol.util.Kleenean;
 import ch.njol.util.StringUtils;
@@ -16,7 +15,6 @@ import org.skriptlang.skript_io.format.Format;
 import org.skriptlang.skript_io.format.FormatInfo;
 import org.skriptlang.skript_io.utility.Resource;
 import org.skriptlang.skript_io.utility.Writable;
-import org.skriptlang.skript_io.utility.task.FormatTask;
 
 import java.util.Map;
 
@@ -34,7 +32,7 @@ Used for converting resources from list variables to encoded formats (e.g. json,
         set the json content of request to {_json::*}
     """)
 @Since("1.0.0")
-public class EffReverseIndexedSet extends AsyncEffect {
+public class EffReverseIndexedSet extends Effect {
 
     static {
         if (!SkriptIO.isTestMode())
@@ -80,7 +78,7 @@ public class EffReverseIndexedSet extends AsyncEffect {
         EffEncode.convertLists(map);
         for (Resource file : targetExpression.getArray(event)) {
             if (file instanceof Writable writable) {
-                SkriptIO.queue().queue(new FormatTask(format, writable, map)).await();
+                format.to(writable, map);
             }
         }
     }

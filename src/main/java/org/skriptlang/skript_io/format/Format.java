@@ -1,8 +1,8 @@
 package org.skriptlang.skript_io.format;
 
-import mx.kenzie.jupiter.stream.Stream;
 import org.jetbrains.annotations.Nullable;
 import org.skriptlang.skript_io.SkriptIO;
+import org.skriptlang.skript_io.utility.NonClosingOutputStream;
 import org.skriptlang.skript_io.utility.Readable;
 import org.skriptlang.skript_io.utility.Writable;
 
@@ -43,7 +43,7 @@ public abstract class Format<Type> {
     @SuppressWarnings("unchecked")
     public void to(Writable writable, @Nullable Object... values) {
         Type[] types = Arrays.copyOf(values, values.length, (Class<Type[]>) type.arrayType());
-        try (OutputStream stream = Stream.keepalive(writable.acquireWriter())) {
+        try (OutputStream stream = new NonClosingOutputStream(writable.acquireWriter())) {
             to(stream, types);
         } catch (IOException ex) {
             SkriptIO.error(ex);
@@ -51,7 +51,7 @@ public abstract class Format<Type> {
     }
 
     protected void to(OutputStream stream, Type... values) {
-        try (OutputStream output = Stream.keepalive(stream)) {
+        try (OutputStream output = new NonClosingOutputStream(stream)) {
             for (Type value : values) {
                 to(output, value);
             }

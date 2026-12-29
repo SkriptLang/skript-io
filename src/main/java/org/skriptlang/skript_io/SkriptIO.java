@@ -3,8 +3,6 @@ package org.skriptlang.skript_io;
 import ch.njol.skript.Skript;
 import ch.njol.skript.SkriptAddon;
 import ch.njol.skript.util.Version;
-import mx.kenzie.clockwork.io.DataTask;
-import mx.kenzie.clockwork.io.IOQueue;
 import org.bukkit.plugin.PluginManager;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
@@ -15,35 +13,29 @@ import java.io.IOError;
 import java.io.IOException;
 import java.net.URI;
 import java.net.URISyntaxException;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.logging.Level;
 
 public class SkriptIO extends JavaPlugin {
 
     private static SkriptIO instance;
-    public static final Version MINIMUM_SUPPORTED_SK_VERSION = new Version(2, 11, 2);
+    public static final Version MINIMUM_SUPPORTED_SK_VERSION = new Version(2, 17, 2);
     public static final URI ROOT = URI.create("/");
     public static boolean testMode;
-    private static IOQueue queue;
-    private static IOQueue remoteQueue;
-    private static final ThreadLocal<Boolean> areWeInQueue = ThreadLocal.withInitial(() -> false);
+    private static ExecutorService ioExecutor;
     private SkriptAddon addon;
     private Types types;
 
-    public static DataTask queue(DataTask task) {
-        if (areWeInQueue.get()) {
-            task.run();
-        } else {
-            return queue().queue(task);
+    public static @NotNull ExecutorService ioExecutor() {
+        if (ioExecutor == null) {
+            throw new IllegalStateException("SkriptIO is not enabled");
         }
-        return task;
+        return ioExecutor;
     }
 
-    public static @NotNull IOQueue queue() {
-        return queue;
-    }
-
-    public static @NotNull IOQueue remoteQueue() {
-        return remoteQueue;
+    public static void submitIoTask(Runnable task) {
+        ioExecutor().submit(task);
     }
 
     /**
@@ -99,7 +91,11 @@ public class SkriptIO extends JavaPlugin {
      * @param message The message
      */
     public static void error(String message) {
-        instance.getLogger().log(Level.SEVERE, message);
+        if (instance != null) {
+            instance.getLogger().log(Level.SEVERE, message);
+        } else {
+            System.err.println("[skript-io] " + message);
+        }
     }
 
     /**
@@ -107,8 +103,11 @@ public class SkriptIO extends JavaPlugin {
      * @param throwable The exception
      */
     public static void error(Throwable throwable) {
-        throwSafe(throwable);
-//        Bukkit.getLogger().log(Level.SEVERE, throwable.getMessage(), throwable); // todo ???
+        if (instance != null) {
+            instance.getLogger().log(Level.SEVERE, "An error occurred in skript-io.", throwable);
+        } else {
+            throwable.printStackTrace();
+        }
     }
 
     public static boolean isTestMode() {
@@ -121,10 +120,13 @@ public class SkriptIO extends JavaPlugin {
 
     @Override
     public void onDisable() {
-        queue.shutdown(1000);
-        remoteQueue.shutdown(1000);
+        if (ioExecutor != null) {
+            ioExecutor.shutdownNow();
+            ioExecutor = null;
+        }
         addon = null;
         types = null;
+        instance = null;
     }
 
     @Override
@@ -132,14 +134,16 @@ public class SkriptIO extends JavaPlugin {
         instance = this;
         PluginManager manager = getServer().getPluginManager();
 
-        if (!Skript.getVersion().isLargerThan(MINIMUM_SUPPORTED_SK_VERSION)) {
+        if (Skript.getVersion().isSmallerThan(MINIMUM_SUPPORTED_SK_VERSION)) {
             getLogger().severe("You are running an unsupported version of Skript." +
                     "Please update to at least Skript " + MINIMUM_SUPPORTED_SK_VERSION + " or else you might run into issues!");
+            manager.disablePlugin(this);
             return;
         }
 
+        ioExecutor = Executors.newThreadPerTaskExecutor(Thread.ofVirtual().name("skript-io-", 0).factory());
+
         types = new Types();
-        //types.removeEffChange(); // why???????
         try {
             addon = Skript.registerAddon(this);
             addon.loadClasses("org.skriptlang.skript_io.elements");
@@ -164,20 +168,7 @@ public class SkriptIO extends JavaPlugin {
             getLogger().severe("An error occurred while trying to enable this addon.");
             SkriptIO.error(e);
             manager.disablePlugin(this);
-            return;
-        } finally {
-            //types.reAddEffChange();
         }
-        queue = new IOQueue(50);
-        remoteQueue = new IOQueue(100);
-        DataTask markQueue = new DataTask() {
-            @Override
-            public void execute() {
-                areWeInQueue.set(true);
-            }
-        }; // Tell things we're inside a queue right now
-        queue.queue(markQueue);
-        remoteQueue.queue(markQueue);
     }
 
     public static void throwSafe(Throwable throwable) {

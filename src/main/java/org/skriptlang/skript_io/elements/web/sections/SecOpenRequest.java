@@ -13,8 +13,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.skriptlang.skript_io.SkriptIO;
 import org.skriptlang.skript_io.elements.web.effects.EffAcceptResponse;
-import org.skriptlang.skript_io.utility.DummyCloseTrigger;
-import org.skriptlang.skript_io.utility.task.CloseTask;
+import org.skriptlang.skript_io.utility.CloseTrigger;
 import org.skriptlang.skript_io.utility.web.OutgoingRequest;
 
 import java.io.IOException;
@@ -22,6 +21,7 @@ import java.net.HttpURLConnection;
 import java.net.MalformedURLException;
 import java.net.URI;
 import java.net.URL;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Stack;
@@ -46,7 +46,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 @Since("1.0.0")
 public class SecOpenRequest extends EffectSection {
 
-    private static final Map<Event, Stack<OutgoingRequest>> requestMap = new WeakHashMap<>();
+    private static final Map<Event, Stack<OutgoingRequest>> requestMap = Collections.synchronizedMap(new WeakHashMap<>());
 
     static {
         if (!SkriptIO.isTestMode())
@@ -59,37 +59,34 @@ public class SecOpenRequest extends EffectSection {
         if (event == null) {
             return null;
         }
-        Stack<OutgoingRequest> stack = requestMap.get(event);
-        if (stack == null || stack.isEmpty()) {
-            return null;
+        synchronized (requestMap) {
+            Stack<OutgoingRequest> stack = requestMap.get(event);
+            return stack == null || stack.isEmpty() ? null : stack.peek();
         }
-
-        return stack.peek();
     }
 
     private static void push(Event event, OutgoingRequest request) {
         if (event == null || request == null) {
             return;
         }
-        Stack<OutgoingRequest> stack;
-        requestMap.putIfAbsent(event, new Stack<>());
-        stack = requestMap.get(event);
-        assert stack != null;
-        stack.push(request);
+        synchronized (requestMap) {
+            requestMap.computeIfAbsent(event, ignored -> new Stack<>()).push(request);
+        }
     }
 
     private static void pop(Event event) {
         if (event == null) {
             return;
         }
-        Stack<OutgoingRequest> stack = requestMap.get(event);
-        if (stack == null) {
-            return;
-        }
-        if (stack.isEmpty()) {
-            requestMap.remove(event);
-        } else {
+        synchronized (requestMap) {
+            Stack<OutgoingRequest> stack = requestMap.get(event);
+            if (stack == null) {
+                return;
+            }
             stack.pop();
+            if (stack.isEmpty()) {
+                requestMap.remove(event);
+            }
         }
     }
 
@@ -125,7 +122,7 @@ public class SecOpenRequest extends EffectSection {
             return walk(event, false);
         }
         if (last != null) {
-            last.setNext(new DummyCloseTrigger(request, walk(event, false)) {
+            last.setNext(new CloseTrigger(request, walk(event, false)) {
                 @Override
                 protected boolean run(Event e) {
                     EffAcceptResponse.pop(e);
@@ -135,7 +132,7 @@ public class SecOpenRequest extends EffectSection {
             });
             push(event, request);
             TriggerItem.walk(first, event); // execute the section now
-            return null; // the pop is done in our close dummy
+            return null; // the pop is done in our close trigger
         } else {
             try {
                 push(event, request);
@@ -143,7 +140,7 @@ public class SecOpenRequest extends EffectSection {
             } finally {
                 EffAcceptResponse.pop(event);
                 pop(event);
-                SkriptIO.queue(new CloseTask(request));
+                request.close();
             }
             return walk(event, false);
         }

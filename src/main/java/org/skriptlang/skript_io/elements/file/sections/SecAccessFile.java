@@ -8,16 +8,14 @@ import ch.njol.skript.lang.SkriptParser;
 import ch.njol.skript.lang.TriggerItem;
 import ch.njol.skript.variables.Variables;
 import ch.njol.util.Kleenean;
-import mx.kenzie.clockwork.io.DataTask;
-import org.bukkit.Bukkit;
 import org.bukkit.event.Event;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.skriptlang.skript_io.SkriptIO;
-import org.skriptlang.skript_io.utility.DummyCloseTrigger;
+import org.skriptlang.skript_io.utility.CloseTrigger;
 import org.skriptlang.skript_io.utility.file.FileController;
-import org.skriptlang.skript_io.utility.task.CloseTask;
 
+import java.io.IOException;
 import java.net.URI;
 import java.util.List;
 
@@ -44,19 +42,31 @@ public abstract class SecAccessFile extends EffectSection {
         return true;
     }
 
-    protected TriggerItem walk(FileController controller, Event event) {
+    protected @Nullable TriggerItem walk(FileController controller, Event event) {
         if (first == null) {
+            close(controller);
             return walk(event, false);
         }
         if (async) {
             if (last == null) {
+                close(controller);
                 return walk(event, false);
             }
             FileController.push(event, controller);
             Delay.addDelayedEvent(event);
             Object variables = Variables.removeLocals(event);
             TriggerItem next = walk(event, false);
-            SkriptIO.queue().queue(new AccessTask(variables, next, event, controller));
+            if (variables != null) {
+                Variables.setLocalVariables(event, variables);
+            }
+            last.setNext(new CloseTrigger(controller, next) {
+                @Override
+                protected boolean run(Event e) {
+                    FileController.pop(event);
+                    return super.run(e);
+                }
+            });
+            TriggerItem.walk(first, event);
             return null;
         } else {
             if (last != null) {
@@ -64,65 +74,28 @@ public abstract class SecAccessFile extends EffectSection {
             }
             FileController.push(event, controller);
             try {
-                TriggerItem.walk(first, event); // execute the section now
+                TriggerItem.walk(first, event);
             } catch (Exception ex) {
                 SkriptIO.error(ex);
             } finally {
                 FileController.pop(event);
-                SkriptIO.queue().queue(new CloseTask(controller)).await();
+                close(controller);
             }
         }
         return walk(event, false);
     }
 
+    private void close(FileController controller) {
+        try {
+            controller.close();
+        } catch (IOException ex) {
+            SkriptIO.error(ex);
+        }
+    }
+
     @Override
     public @NotNull String toString(@Nullable Event event, boolean debug) {
         return "access file " + pathExpression.toString(event, debug);
-    }
-
-    class AccessTask extends DataTask {
-
-        private final Object variables;
-        private final TriggerItem next;
-        private final Event event;
-        private final FileController controller;
-
-        AccessTask(Object variables, TriggerItem next, Event event, FileController controller) {
-            this.variables = variables;
-            this.next = next;
-            this.event = event;
-            this.controller = controller;
-        }
-
-        @Override
-        public void execute() {
-            if (first == null) { // we skip straight on
-                Bukkit.getScheduler().runTask(SkriptIO.getInstance(), () -> {
-                    FileController.pop(event);
-                    if (variables != null) {
-                        Variables.setLocalVariables(event, variables);
-                    }
-                    TriggerItem.walk(next, event);
-                });
-            } else {
-                Bukkit.getScheduler().runTask(SkriptIO.getInstance(), () -> {
-                    if (variables != null) {
-                        Variables.setLocalVariables(event, variables);
-                    }
-                    if (last != null) {
-                        last.setNext(new DummyCloseTrigger(controller, next) {
-                            @Override
-                            protected boolean run(Event e) {
-                                FileController.pop(event);
-                                return super.run(e);
-                            }
-                        });
-                    }
-                    TriggerItem.walk(first, event);
-                });
-            }
-        }
-
     }
 
 }
