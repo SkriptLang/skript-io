@@ -1,5 +1,7 @@
 package org.skriptlang.skriptio.elements.common.sections;
 
+import org.skriptlang.skript.registration.SyntaxRegistry;
+import org.skriptlang.skript.registration.SyntaxInfo;
 import ch.njol.skript.Skript;
 import ch.njol.skript.config.SectionNode;
 import ch.njol.skript.doc.*;
@@ -11,7 +13,6 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.skriptlang.skriptio.SkriptIO;
 import org.skriptlang.skriptio.elements.common.effects.EffThrow;
-
 import java.io.IOError;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
@@ -71,8 +72,6 @@ public class EffSecTry extends EffectSection {
             throw new Error("This version of Skript is not compatible.", e);
             // if we don't have TriggerItem#walk we are in an irreparable situation
         }
-        if (!SkriptIO.isTestMode())
-            Skript.registerSection(EffSecTry.class, "try", "try to <.+>");
     }
 
     protected Throwable thrown;
@@ -171,6 +170,12 @@ public class EffSecTry extends EffectSection {
             return "try to " + effect.toString(event, debug);
         }
         return "try";
+    }
+
+    public static void register(SyntaxRegistry registry) {
+        registry.register(SyntaxRegistry.SECTION, SyntaxInfo.simple(EffSecTry.class, EffSecTry::new,
+                "try",
+                "try to <.+>"));
     }
 
 }

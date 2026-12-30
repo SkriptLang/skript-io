@@ -1,10 +1,11 @@
 package org.skriptlang.skriptio.elements.web.expressions;
 
+import org.skriptlang.skript.registration.SyntaxRegistry;
+import org.skriptlang.skript.registration.SyntaxInfo;
 import ch.njol.skript.Skript;
 import ch.njol.skript.classes.Changer;
 import ch.njol.skript.doc.*;
 import ch.njol.skript.lang.Expression;
-import ch.njol.skript.lang.ExpressionType;
 import ch.njol.skript.lang.SkriptParser;
 import ch.njol.skript.lang.util.SimpleExpression;
 import ch.njol.util.Kleenean;
@@ -18,7 +19,6 @@ import org.skriptlang.skriptio.utility.Readable;
 import org.skriptlang.skriptio.utility.ResourceTransfer;
 import org.skriptlang.skriptio.utility.Writable;
 import org.skriptlang.skriptio.utility.web.OutgoingResponse;
-
 import java.io.InputStream;
 
 @Name("Outgoing Response")
@@ -35,12 +35,6 @@ import java.io.InputStream;
         """)
 @Since("1.0.0")
 public class ExprOutgoingResponse extends SimpleExpression<OutgoingResponse> {
-
-    static {
-        if (!SkriptIO.isTestMode())
-            Skript.registerExpression(ExprOutgoingResponse.class, OutgoingResponse.class, ExpressionType.SIMPLE,
-                "[the] [outgoing] response");
-    }
 
     @Override
     public boolean init(Expression<?> @NotNull [] expressions, int matchedPattern, @NotNull Kleenean isDelayed,
@@ -102,6 +96,14 @@ public class ExprOutgoingResponse extends SimpleExpression<OutgoingResponse> {
     @Override
     public @NotNull String toString(@Nullable Event event, boolean debug) {
         return "the outgoing response";
+    }
+
+    public static void register(SyntaxRegistry registry) {
+        registry.register(SyntaxRegistry.EXPRESSION, SyntaxInfo.Expression.builder(ExprOutgoingResponse.class, OutgoingResponse.class)
+                .supplier(ExprOutgoingResponse::new)
+                .priority(SyntaxInfo.SIMPLE)
+                .addPatterns("[the] [outgoing] response")
+                .build());
     }
 
 }

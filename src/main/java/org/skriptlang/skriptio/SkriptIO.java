@@ -1,16 +1,14 @@
 package org.skriptlang.skriptio;
 
 import ch.njol.skript.Skript;
-import ch.njol.skript.SkriptAddon;
 import ch.njol.skript.util.Version;
 import org.bukkit.plugin.PluginManager;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
-import org.skriptlang.skriptio.format.*;
+import org.skriptlang.skript.addon.SkriptAddon;
 
 import java.io.File;
 import java.io.IOError;
-import java.io.IOException;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.concurrent.ExecutorService;
@@ -22,10 +20,8 @@ public class SkriptIO extends JavaPlugin {
     private static SkriptIO instance;
     public static final Version MINIMUM_SUPPORTED_SK_VERSION = new Version(2, 17, 2);
     public static final URI ROOT = URI.create("/");
-    public static boolean testMode;
     private static ExecutorService ioExecutor;
     private SkriptAddon addon;
-    private Types types;
 
     public static @NotNull ExecutorService ioExecutor() {
         if (ioExecutor == null) {
@@ -91,11 +87,7 @@ public class SkriptIO extends JavaPlugin {
      * @param message The message
      */
     public static void error(String message) {
-        if (instance != null) {
-            instance.getLogger().log(Level.SEVERE, message);
-        } else {
-            System.err.println("[skript-io] " + message);
-        }
+        instance.getLogger().log(Level.SEVERE, message);
     }
 
     /**
@@ -103,15 +95,7 @@ public class SkriptIO extends JavaPlugin {
      * @param throwable The exception
      */
     public static void error(Throwable throwable) {
-        if (instance != null) {
-            instance.getLogger().log(Level.SEVERE, "An error occurred in skript-io.", throwable);
-        } else {
-            throwable.printStackTrace();
-        }
-    }
-
-    public static boolean isTestMode() {
-        return testMode;
+        instance.getLogger().log(Level.SEVERE, "An error occurred in skript-io.", throwable);
     }
 
     public static SkriptIO getInstance() {
@@ -125,7 +109,6 @@ public class SkriptIO extends JavaPlugin {
             ioExecutor = null;
         }
         addon = null;
-        types = null;
         instance = null;
     }
 
@@ -143,32 +126,8 @@ public class SkriptIO extends JavaPlugin {
 
         ioExecutor = Executors.newThreadPerTaskExecutor(Thread.ofVirtual().name("skript-io-", 0).factory());
 
-        types = new Types();
-        try {
-            addon = Skript.registerAddon(this);
-            addon.loadClasses("org.skriptlang.skript_io.elements");
-            types.registerTypes();
-            types.registerFileFormats();
-            types.registerComparators();
-            types.registerConverters();
-            types.registerPathArithmetic();
-            types.registerErrorTypes(addon);
-            types.loadFormats(addon,
-                    new GZipFormat(),
-                    new YamlFormat(),
-                    new JsonFormat(),
-                    new PrettyJsonFormat(),
-                    new URLEncodedFormat(),
-                    new Base64EncodedFormat(),
-                    new HTMLEncodedFormat()
-            );
-
-            Functions.registerFunctions();
-        } catch (IOException e) {
-            getLogger().severe("An error occurred while trying to enable this addon.");
-            SkriptIO.error(e);
-            manager.disablePlugin(this);
-        }
+        addon = Skript.instance().registerAddon(getClass(), getName());
+        addon.loadModules(new SkriptIOModule());
     }
 
     public static void throwSafe(Throwable throwable) {

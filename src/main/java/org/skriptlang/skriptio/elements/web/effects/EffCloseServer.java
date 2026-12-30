@@ -1,5 +1,7 @@
 package org.skriptlang.skriptio.elements.web.effects;
 
+import org.skriptlang.skript.registration.SyntaxRegistry;
+import org.skriptlang.skript.registration.SyntaxInfo;
 import ch.njol.skript.Skript;
 import ch.njol.skript.doc.*;
 import ch.njol.skript.lang.Effect;
@@ -12,7 +14,6 @@ import org.jetbrains.annotations.Nullable;
 import org.skriptlang.skriptio.SkriptIO;
 import org.skriptlang.skriptio.event.VisitWebsiteEvent;
 import org.skriptlang.skriptio.utility.web.WebServer;
-
 import java.net.URI;
 
 @Name("Close Website")
@@ -33,14 +34,6 @@ import java.net.URI;
     """)
 @Since("1.0.0")
 public class EffCloseServer extends Effect {
-
-    static {
-        if (!SkriptIO.isTestMode())
-            Skript.registerEffect(EffCloseServer.class,
-                                  "close [the] (web[ ]|http )server [at %-path%] [(on|with) port %-number%]",
-                                  "close [the] web[ ]site [at %-path%] [(on|with) port %-number%]",
-                                  "close [the] [current] web[ ](site|server)");
-    }
 
     protected @Nullable Expression<URI> pathExpression;
     protected @Nullable Expression<Number> portExpression;
@@ -124,6 +117,13 @@ public class EffCloseServer extends Effect {
         return "close the website"
             + (pathExpression != null ? "at " + pathExpression.toString(event, debug) : "")
             + (portExpression != null ? "with port " + portExpression.toString(event, debug) : "");
+    }
+
+    public static void register(SyntaxRegistry registry) {
+        registry.register(SyntaxRegistry.EFFECT, SyntaxInfo.simple(EffCloseServer.class, EffCloseServer::new,
+                "close [the] (web[ ]|http )server [at %-path%] [(on|with) port %-number%]",
+                "close [the] web[ ]site [at %-path%] [(on|with) port %-number%]",
+                "close [the] [current] web[ ](site|server)"));
     }
 
 }

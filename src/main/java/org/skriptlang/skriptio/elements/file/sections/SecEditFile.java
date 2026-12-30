@@ -1,5 +1,7 @@
 package org.skriptlang.skriptio.elements.file.sections;
 
+import org.skriptlang.skript.registration.SyntaxRegistry;
+import org.skriptlang.skript.registration.SyntaxInfo;
 import ch.njol.skript.Skript;
 import ch.njol.skript.doc.*;
 import ch.njol.skript.lang.TriggerItem;
@@ -8,10 +10,8 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.skriptlang.skriptio.SkriptIO;
 import org.skriptlang.skriptio.utility.file.FileController;
-
 import java.io.File;
 import java.net.URI;
-
 import static org.skriptlang.skriptio.utility.file.FileController.READ;
 import static org.skriptlang.skriptio.utility.file.FileController.WRITE;
 
@@ -27,11 +27,6 @@ import static org.skriptlang.skriptio.utility.file.FileController.WRITE;
     """)
 @Since("1.0.0")
 public class SecEditFile extends SecAccessFile {
-
-    static {
-        if (!SkriptIO.isTestMode())
-            Skript.registerSection(SecEditFile.class, "(edit|open) [(a|the)] file [at] %path%");
-    }
 
     @Override
     protected @Nullable TriggerItem walk(@NotNull Event event) {
@@ -58,6 +53,11 @@ public class SecEditFile extends SecAccessFile {
     @Override
     public @NotNull String toString(@Nullable Event event, boolean debug) {
         return "edit file " + pathExpression.toString(event, debug);
+    }
+
+    public static void register(SyntaxRegistry registry) {
+        registry.register(SyntaxRegistry.SECTION, SyntaxInfo.simple(SecEditFile.class, SecEditFile::new,
+                "(edit|open) [(a|the)] file [at] %path%"));
     }
 
 }

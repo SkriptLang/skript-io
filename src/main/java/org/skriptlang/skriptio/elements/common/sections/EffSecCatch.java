@@ -1,5 +1,7 @@
 package org.skriptlang.skriptio.elements.common.sections;
 
+import org.skriptlang.skript.registration.SyntaxRegistry;
+import org.skriptlang.skript.registration.SyntaxInfo;
 import ch.njol.skript.Skript;
 import ch.njol.skript.classes.Changer;
 import ch.njol.skript.classes.ClassInfo;
@@ -11,7 +13,6 @@ import org.bukkit.event.Event;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.skriptlang.skriptio.SkriptIO;
-
 import java.util.List;
 
 @Name("Catch Error")
@@ -57,11 +58,6 @@ public class EffSecCatch extends EffectSection {
     Ideally, this will be fixed by Skript, eventually.
      */
     static final ThreadLocal<Throwable> lastThrownError = new ThreadLocal<>();
-
-    static {
-        if (!SkriptIO.isTestMode())
-            Skript.registerSection(EffSecCatch.class, "catch %~object%", "catch [the|a[n]] %*classinfo% in %~object%");
-    }
 
     protected EffSecTry source;
     private Class<?> errorType = Throwable.class;
@@ -159,6 +155,12 @@ public class EffSecCatch extends EffectSection {
             return "catch " + info.toString(event, debug) + " in " + catcher.toString(event, debug);
         }
         return "catch " + catcher.toString(event, debug);
+    }
+
+    public static void register(SyntaxRegistry registry) {
+        registry.register(SyntaxRegistry.SECTION, SyntaxInfo.simple(EffSecCatch.class, EffSecCatch::new,
+                "catch %~object%",
+                "catch [the|a[n]] %*classinfo% in %~object%"));
     }
 
 }

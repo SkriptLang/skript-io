@@ -9,8 +9,7 @@ import java.net.HttpURLConnection;
 import java.nio.charset.StandardCharsets;
 import java.util.concurrent.atomic.AtomicBoolean;
 
-public record IncomingResponse(HttpURLConnection exchange,
-                               AtomicBoolean wasRead) implements Response, Readable, Closeable {
+public record IncomingResponse(HttpURLConnection exchange, AtomicBoolean wasRead) implements Response, Readable, Closeable {
 
     public IncomingResponse(HttpURLConnection exchange) {
         this(exchange, new AtomicBoolean());

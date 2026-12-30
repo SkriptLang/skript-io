@@ -1,5 +1,7 @@
 package org.skriptlang.skriptio.elements.file.expressions;
 
+import org.skriptlang.skript.registration.SyntaxRegistry;
+import org.skriptlang.skript.registration.SyntaxInfo;
 import ch.njol.skript.doc.*;
 import ch.njol.skript.expressions.base.SimplePropertyExpression;
 import ch.njol.skript.lang.Expression;
@@ -9,7 +11,6 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.skriptlang.skriptio.SkriptIO;
 import org.skriptlang.skriptio.utility.file.FileController;
-
 import java.net.URI;
 
 @Name("Size of Path")
@@ -17,11 +18,6 @@ import java.net.URI;
 @Example("set {_size} to the size of ./test.txt")
 @Since("1.0.0")
 public class ExprSizeOfPath extends SimplePropertyExpression<URI, Number> {
-
-    static {
-        if (!SkriptIO.isTestMode())
-            register(ExprSizeOfPath.class, Number.class, "[file] size", "path");
-    }
 
     @Override
     public boolean init(Expression<?>[] exprs, int matchedPattern, Kleenean isDelayed,
@@ -47,6 +43,13 @@ public class ExprSizeOfPath extends SimplePropertyExpression<URI, Number> {
     @Override
     public boolean isSingle() {
         return true;
+    }
+
+    public static void register(SyntaxRegistry registry) {
+        registry.register(SyntaxRegistry.EXPRESSION, infoBuilder(
+                        ExprSizeOfPath.class, Number.class, "[file] size", "path", false)
+                .supplier(ExprSizeOfPath::new)
+                .build());
     }
 
 }

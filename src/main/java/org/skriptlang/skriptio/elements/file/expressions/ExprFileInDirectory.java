@@ -1,9 +1,10 @@
 package org.skriptlang.skriptio.elements.file.expressions;
 
+import org.skriptlang.skript.registration.SyntaxRegistry;
+import org.skriptlang.skript.registration.SyntaxInfo;
 import ch.njol.skript.Skript;
 import ch.njol.skript.doc.*;
 import ch.njol.skript.lang.Expression;
-import ch.njol.skript.lang.ExpressionType;
 import ch.njol.skript.lang.SkriptParser;
 import ch.njol.skript.lang.util.SimpleExpression;
 import ch.njol.util.Kleenean;
@@ -11,7 +12,6 @@ import org.bukkit.event.Event;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.skriptlang.skriptio.SkriptIO;
-
 import java.io.File;
 import java.net.URI;
 
@@ -23,12 +23,6 @@ import java.net.URI;
         """)
 @Since("1.0.0")
 public class ExprFileInDirectory extends SimpleExpression<URI> {
-
-    static {
-        if (!SkriptIO.isTestMode())
-            Skript.registerExpression(ExprFileInDirectory.class, URI.class, ExpressionType.SIMPLE,
-                "[[the] file] %path% in [(directory|folder)] %path%");
-    }
 
     private Expression<URI> targetExpression, sourceExpression;
 
@@ -68,6 +62,14 @@ public class ExprFileInDirectory extends SimpleExpression<URI> {
     public @NotNull String toString(@Nullable Event event, boolean debug) {
         return "file " + sourceExpression.toString(event, debug)
                 + " in directory " + targetExpression.toString(event, debug);
+    }
+
+    public static void register(SyntaxRegistry registry) {
+        registry.register(SyntaxRegistry.EXPRESSION, SyntaxInfo.Expression.builder(ExprFileInDirectory.class, URI.class)
+                .supplier(ExprFileInDirectory::new)
+                .priority(SyntaxInfo.SIMPLE)
+                .addPatterns("[[the] file] %path% in [(directory|folder)] %path%")
+                .build());
     }
 
 }

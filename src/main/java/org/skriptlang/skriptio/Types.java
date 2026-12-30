@@ -1,16 +1,10 @@
 package org.skriptlang.skriptio;
 
-import ch.njol.skript.Skript;
-import ch.njol.skript.SkriptAddon;
 import ch.njol.skript.classes.Changer;
 import ch.njol.skript.classes.ClassInfo;
 import ch.njol.skript.classes.Parser;
 import ch.njol.skript.classes.Serializer;
-import ch.njol.skript.effects.EffChange;
-import ch.njol.skript.lang.Effect;
 import ch.njol.skript.lang.ParseContext;
-import ch.njol.skript.lang.Statement;
-import ch.njol.skript.lang.SyntaxElementInfo;
 import ch.njol.skript.registrations.Classes;
 import ch.njol.yggdrasil.Fields;
 import org.jetbrains.annotations.NotNull;
@@ -35,14 +29,8 @@ import java.io.File;
 import java.io.IOException;
 import java.io.StreamCorruptedException;
 import java.net.URI;
-import java.util.Collection;
-import java.util.Iterator;
 
 public class Types {
-
-    private SyntaxElementInfo<?> change;
-    private Collection<SyntaxElementInfo<? extends Effect>> effects;
-    private Collection<SyntaxElementInfo<? extends Statement>> syntax;
 
     public void registerPathArithmetic() {
         Arithmetics.registerOperation(Operator.ADDITION, URI.class, String.class, (uri, string) ->
@@ -253,61 +241,37 @@ public class Types {
         Converters.registerConverter(String.class, URI.class, SkriptIO::uri, Converter.NO_LEFT_CHAINING);
     }
 
-    public void loadFormats(SkriptAddon addon, Format<?>... formats) {
+    public void loadFormats(Format<?>... formats) {
         for (Format<?> format : formats) {
-            loadFormat(format, addon);
+            loadFormat(format);
         }
     }
 
-    public void loadFormat(Format<?> format, SkriptAddon addon) {
+    public void loadFormat(Format<?> format) {
         FormatInfo<?> info = format.getInfo();
         Classes.registerClass(info.name(format.getName() + " (File Format)")
                 .description("A special converter for the " + info.getCodeName() + " file format.")
                 .examples("the " + format.getName().toLowerCase() + " content of the file")
-                .since(addon.version.toString()));
+                .since(SkriptIO.getInstance().getPluginMeta().getVersion()));
     }
 
-    // TODO - figure out why this was added in the first place
-    void removeEffChange() {
-        effects = Skript.getEffects();
-        syntax = Skript.getStatements();
-        Iterator<SyntaxElementInfo<? extends Effect>> iterator = effects.iterator();
-        while (iterator.hasNext()) {
-            SyntaxElementInfo<?> next = iterator.next();
-            if (next.elementClass != EffChange.class) continue;
-            change = next;
-            iterator.remove();
-            break;
-        }
-        syntax.remove(change);
-    }
-
-    @SuppressWarnings("unchecked")
-    void reAddEffChange() {
-        effects.add((SyntaxElementInfo<? extends Effect>) change);
-        syntax.add((SyntaxElementInfo<? extends Statement>) change);
-        effects = null;
-        syntax = null;
-        change = null;
-    }
-
-    public void registerErrorTypes(SkriptAddon addon) {
+    public void registerErrorTypes() {
         registerErrorType(new ErrorInfo<>("error", Exception.class, Exception::new, Exception::new)
-                .user("error", "exception"), addon);
+                .user("error", "exception"));
 
         registerErrorType(new ErrorInfo<>("ioexception", IOException.class, IOException::new, IOException::new)
-                .user("io exception", "io error"), addon);
+                .user("io exception", "io error"));
 
         registerErrorType(new ErrorInfo<>("nullpointerexception", NullPointerException.class,
                 NullPointerException::new, NullPointerException::new)
-                .user("null(-| )pointer (error|exception)", "npe"), addon);
+                .user("null(-| )pointer (error|exception)", "npe"));
     }
 
-    private void registerErrorType(ClassInfo<?> info, SkriptAddon addon) {
+    private void registerErrorType(ClassInfo<?> info) {
         Classes.registerClass(info.name(info.getC().getSimpleName() + " (Error)")
                 .description("A special converter for the " + info.getCodeName() + " file format.")
                 .examples("throw an " + info.getCodeName())
-                .since(addon.version.toString()));
+                .since(SkriptIO.getInstance().getPluginMeta().getVersion()));
     }
 
 }

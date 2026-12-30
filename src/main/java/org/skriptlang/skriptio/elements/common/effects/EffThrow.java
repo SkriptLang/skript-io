@@ -1,5 +1,7 @@
 package org.skriptlang.skriptio.elements.common.effects;
 
+import org.skriptlang.skript.registration.SyntaxRegistry;
+import org.skriptlang.skript.registration.SyntaxInfo;
 import ch.njol.skript.Skript;
 import ch.njol.skript.doc.*;
 import ch.njol.skript.lang.Effect;
@@ -25,12 +27,6 @@ No code after this error will be run, unless it was previously scheduled in the 
 @Example("throw a null pointer error")
 @Since("1.0.0")
 public class EffThrow extends Effect {
-
-    static {
-        if (!SkriptIO.isTestMode())
-            Skript.registerEffect(EffThrow.class, "throw a[n] %*classinfo%",
-                "throw a[n] %*classinfo% with message %string%");
-    }
 
     private boolean hasMessage;
     private ErrorInfo<?> errorType;
@@ -78,6 +74,12 @@ public class EffThrow extends Effect {
             return "throw an " + errorType.toString(event, debug) + " with message " + message.toString(event, debug);
         }
         return "throw an " + errorType.toString(event, debug);
+    }
+
+    public static void register(SyntaxRegistry registry) {
+        registry.register(SyntaxRegistry.EFFECT, SyntaxInfo.simple(EffThrow.class, EffThrow::new,
+                "throw a[n] %*classinfo%",
+                "throw a[n] %*classinfo% with message %string%"));
     }
 
 }

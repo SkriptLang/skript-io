@@ -20,8 +20,7 @@ public class ExtractDocsInfoTest {
     }
     
     private static List<Described> extractElements() {
-        SkriptIO.testMode = true;
-        final String basePackage = "org.skriptlang.skript_io.elements", source = "src/main/java/org/skriptlang/skript_io/elements/";
+        final String basePackage = "org.skriptlang.skriptio.elements", source = "src/main/java/org/skriptlang/skriptio/elements/";
         File root = new File(source);
         assert root.exists() && root.isDirectory();
         List<Described> elements = new ArrayList<>();

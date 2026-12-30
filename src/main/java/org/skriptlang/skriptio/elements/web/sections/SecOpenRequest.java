@@ -1,5 +1,7 @@
 package org.skriptlang.skriptio.elements.web.sections;
 
+import org.skriptlang.skript.registration.SyntaxRegistry;
+import org.skriptlang.skript.registration.SyntaxInfo;
 import ch.njol.skript.Skript;
 import ch.njol.skript.config.SectionNode;
 import ch.njol.skript.doc.*;
@@ -15,7 +17,6 @@ import org.skriptlang.skriptio.SkriptIO;
 import org.skriptlang.skriptio.elements.web.effects.EffAcceptResponse;
 import org.skriptlang.skriptio.utility.CloseTrigger;
 import org.skriptlang.skriptio.utility.web.OutgoingRequest;
-
 import java.io.IOException;
 import java.net.HttpURLConnection;
 import java.net.MalformedURLException;
@@ -47,11 +48,6 @@ import java.util.concurrent.atomic.AtomicBoolean;
 public class SecOpenRequest extends EffectSection {
 
     private static final Map<Event, Stack<OutgoingRequest>> requestMap = Collections.synchronizedMap(new WeakHashMap<>());
-
-    static {
-        if (!SkriptIO.isTestMode())
-            Skript.registerSection(SecOpenRequest.class, "(open|send) ([a] web|[an] http) request [to] %path%");
-    }
 
     protected Expression<URI> pathExpression;
 
@@ -174,6 +170,11 @@ public class SecOpenRequest extends EffectSection {
     @Override
     public @NotNull String toString(@Nullable Event event, boolean debug) {
         return "open web request to " + pathExpression.toString(event, debug);
+    }
+
+    public static void register(SyntaxRegistry registry) {
+        registry.register(SyntaxRegistry.SECTION, SyntaxInfo.simple(SecOpenRequest.class, SecOpenRequest::new,
+                "(open|send) ([a] web|[an] http) request [to] %path%"));
     }
 
 }

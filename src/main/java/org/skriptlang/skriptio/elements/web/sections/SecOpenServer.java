@@ -1,5 +1,7 @@
 package org.skriptlang.skriptio.elements.web.sections;
 
+import org.skriptlang.skript.registration.SyntaxRegistry;
+import org.skriptlang.skript.registration.SyntaxInfo;
 import ch.njol.skript.Skript;
 import ch.njol.skript.config.SectionNode;
 import ch.njol.skript.doc.*;
@@ -13,7 +15,6 @@ import org.skriptlang.skriptio.event.VisitWebsiteEvent;
 import org.skriptlang.skriptio.utility.web.PostHandler;
 import org.skriptlang.skriptio.utility.web.SimpleHandler;
 import org.skriptlang.skriptio.utility.web.WebServer;
-
 import java.net.URI;
 import java.util.List;
 
@@ -54,13 +55,6 @@ import java.util.List;
     """)
 @Since("1.0.0")
 public class SecOpenServer extends EffectSection {
-
-    static {
-        if (!SkriptIO.isTestMode())
-            Skript.registerSection(SecOpenServer.class,
-                                   "open ([a] web[ ]|[an] http )server [for %-path%] [(on|with) port %-number%]",
-                                   "open [a] web[ ]site [for %-path%] [(on|with) port %-number%]");
-    }
 
     protected @Nullable Expression<URI> pathExpression;
 
@@ -170,6 +164,12 @@ public class SecOpenServer extends EffectSection {
 
     private boolean validatePort(int port) {
         return port > 0 && port < 65536;
+    }
+
+    public static void register(SyntaxRegistry registry) {
+        registry.register(SyntaxRegistry.SECTION, SyntaxInfo.simple(SecOpenServer.class, SecOpenServer::new,
+                "open ([a] web[ ]|[an] http )server [for %-path%] [(on|with) port %-number%]",
+                "open [a] web[ ]site [for %-path%] [(on|with) port %-number%]"));
     }
 
 }

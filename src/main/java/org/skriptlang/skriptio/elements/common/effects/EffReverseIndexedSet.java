@@ -1,5 +1,7 @@
 package org.skriptlang.skriptio.elements.common.effects;
 
+import org.skriptlang.skript.registration.SyntaxRegistry;
+import org.skriptlang.skript.registration.SyntaxInfo;
 import ch.njol.skript.Skript;
 import ch.njol.skript.classes.ClassInfo;
 import ch.njol.skript.doc.*;
@@ -15,7 +17,6 @@ import org.skriptlang.skriptio.format.Format;
 import org.skriptlang.skriptio.format.FormatInfo;
 import org.skriptlang.skriptio.utility.Resource;
 import org.skriptlang.skriptio.utility.Writable;
-
 import java.util.Map;
 
 @Name("Change: Reverse Indexed Set")
@@ -33,14 +34,6 @@ Used for converting resources from list variables to encoded formats (e.g. json,
     """)
 @Since("1.0.0")
 public class EffReverseIndexedSet extends Effect {
-
-    static {
-        if (!SkriptIO.isTestMode())
-            Skript.registerEffect(EffReverseIndexedSet.class,
-                    "set [the] %*classinfo% content[s] of %resource% to %objects%",
-                    "set %resource%'[s] %*classinfo% content[s] to %objects%"
-            );
-    }
 
     private Expression<Resource> targetExpression;
     private Variable<?> source;
@@ -87,6 +80,12 @@ public class EffReverseIndexedSet extends Effect {
     public @NotNull String toString(@Nullable Event event, boolean debug) {
         return "set the " + classInfo.getCodeName() + " contents of " +
             targetExpression.toString(event, debug) + " to " + source.toString(event, debug);
+    }
+
+    public static void register(SyntaxRegistry registry) {
+        registry.register(SyntaxRegistry.EFFECT, SyntaxInfo.simple(EffReverseIndexedSet.class, EffReverseIndexedSet::new,
+                "set [the] %*classinfo% content[s] of %resource% to %objects%",
+                "set %resource%'[s] %*classinfo% content[s] to %objects%"));
     }
 
 }

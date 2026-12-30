@@ -1,5 +1,7 @@
 package org.skriptlang.skriptio.elements.web.expressions;
 
+import org.skriptlang.skript.registration.SyntaxRegistry;
+import org.skriptlang.skript.registration.SyntaxInfo;
 import ch.njol.skript.classes.Changer;
 import ch.njol.skript.doc.*;
 import ch.njol.skript.expressions.base.SimplePropertyExpression;
@@ -9,7 +11,6 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.skriptlang.skriptio.SkriptIO;
 import org.skriptlang.skriptio.utility.web.Request;
-
 import java.net.URI;
 
 @Name("Path of Request")
@@ -29,11 +30,6 @@ import java.net.URI;
     """)
 @Since("1.0.0")
 public class ExprPathOfRequest extends SimplePropertyExpression<Request, URI> {
-
-    static {
-        if (!SkriptIO.isTestMode())
-            register(ExprPathOfRequest.class, URI.class, "path", "request");
-    }
 
     @Override
     protected @NotNull String getPropertyName() {
@@ -81,6 +77,13 @@ public class ExprPathOfRequest extends SimplePropertyExpression<Request, URI> {
     @Override
     public boolean isSingle() {
         return true;
+    }
+
+    public static void register(SyntaxRegistry registry) {
+        registry.register(SyntaxRegistry.EXPRESSION, infoBuilder(
+                        ExprPathOfRequest.class, URI.class, "path", "request", false)
+                .supplier(ExprPathOfRequest::new)
+                .build());
     }
 
 }

@@ -1,5 +1,7 @@
 package org.skriptlang.skriptio.elements.file.conditions;
 
+import org.skriptlang.skript.registration.SyntaxRegistry;
+import org.skriptlang.skript.registration.SyntaxInfo;
 import ch.njol.skript.Skript;
 import ch.njol.skript.doc.*;
 import ch.njol.skript.lang.Condition;
@@ -10,7 +12,6 @@ import org.bukkit.event.Event;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.skriptlang.skriptio.SkriptIO;
-
 import java.io.File;
 import java.net.URI;
 
@@ -24,15 +25,6 @@ import java.net.URI;
 public class CondFileExists extends Condition {
 
     private static final int ALL = 0, FILE = 1, FOLDER = 2;
-
-    static {
-        if (!SkriptIO.isTestMode())
-            Skript.registerCondition(CondFileExists.class,
-                                     "path[s] %paths% (exist[s]|negated:do[es](n't| not) exist)",
-                                     "file[s] %paths% (exist[s]|negated:do[es](n't| not) exist)",
-                                     "folder[s] %paths% (exist[s]|negated:do[es](n't| not) exist)",
-                                     "director(y|ies) %paths% (exist[s]|negated:do[es](n't| not) exist)");
-    }
 
     private Expression<URI> uriExpression;
     private int mode;
@@ -71,6 +63,14 @@ public class CondFileExists extends Condition {
         };
         String exists = isNegated() ? " do not exist" : " exist";
         return what + uriExpression.toString(e, debug) + exists;
+    }
+
+    public static void register(SyntaxRegistry registry) {
+        registry.register(SyntaxRegistry.CONDITION, SyntaxInfo.simple(CondFileExists.class, CondFileExists::new,
+                "path[s] %paths% (exist[s]|negated:do[es](n't| not) exist)",
+                "file[s] %paths% (exist[s]|negated:do[es](n't| not) exist)",
+                "folder[s] %paths% (exist[s]|negated:do[es](n't| not) exist)",
+                "director(y|ies) %paths% (exist[s]|negated:do[es](n't| not) exist)"));
     }
 
 }

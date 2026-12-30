@@ -1,10 +1,11 @@
 package org.skriptlang.skriptio.elements.web.expressions;
 
+import org.skriptlang.skript.registration.SyntaxRegistry;
+import org.skriptlang.skript.registration.SyntaxInfo;
 import ch.njol.skript.Skript;
 import ch.njol.skript.classes.Changer;
 import ch.njol.skript.doc.*;
 import ch.njol.skript.lang.Expression;
-import ch.njol.skript.lang.ExpressionType;
 import ch.njol.skript.lang.SkriptParser;
 import ch.njol.skript.lang.util.SimpleExpression;
 import ch.njol.util.Kleenean;
@@ -23,14 +24,6 @@ import org.skriptlang.skriptio.utility.web.WebServer;
     """)
 @Since("1.0.0")
 public class ExprCurrentWebsite extends SimpleExpression<WebServer> {
-
-    static {
-        if (!SkriptIO.isTestMode())
-            Skript.registerExpression(ExprCurrentWebsite.class, WebServer.class, ExpressionType.SIMPLE,
-                                      "[the] [current] web[ ]site",
-                                      "[the] [current] web[ ]server",
-                                      "[the] [current] http server");
-    }
 
     @Override
     public boolean init(Expression<?> @NotNull [] expressions, int matchedPattern, @NotNull Kleenean isDelayed,
@@ -68,6 +61,17 @@ public class ExprCurrentWebsite extends SimpleExpression<WebServer> {
     @Override
     public @NotNull String toString(@Nullable Event event, boolean debug) {
         return "the website";
+    }
+
+    public static void register(SyntaxRegistry registry) {
+        registry.register(SyntaxRegistry.EXPRESSION, SyntaxInfo.Expression.builder(ExprCurrentWebsite.class, WebServer.class)
+                .supplier(ExprCurrentWebsite::new)
+                .priority(SyntaxInfo.SIMPLE)
+                .addPatterns(
+                        "[the] [current] web[ ]site",
+                        "[the] [current] web[ ]server",
+                        "[the] [current] http server")
+                .build());
     }
 
 }

@@ -14,7 +14,6 @@ import org.jetbrains.annotations.Nullable;
 import org.skriptlang.skriptio.SkriptIO;
 import org.skriptlang.skriptio.utility.CloseTrigger;
 import org.skriptlang.skriptio.utility.file.FileController;
-
 import java.io.IOException;
 import java.net.URI;
 import java.util.List;

@@ -1,5 +1,7 @@
 package org.skriptlang.skriptio.elements.web.expressions;
 
+import org.skriptlang.skript.registration.SyntaxRegistry;
+import org.skriptlang.skript.registration.SyntaxInfo;
 import ch.njol.skript.classes.Changer;
 import ch.njol.skript.doc.*;
 import ch.njol.skript.expressions.base.SimplePropertyExpression;
@@ -24,11 +26,6 @@ import org.skriptlang.skriptio.utility.web.Transaction;
     """)
 @Since("1.0.0")
 public class ExprMethodOfRequest extends SimplePropertyExpression<Transaction, String> {
-
-    static {
-        if (!SkriptIO.isTestMode())
-            register(ExprMethodOfRequest.class, String.class, "method", "transaction");
-    }
 
     @Override
     protected @NotNull String getPropertyName() {
@@ -72,6 +69,13 @@ public class ExprMethodOfRequest extends SimplePropertyExpression<Transaction, S
     @Override
     public boolean isSingle() {
         return true;
+    }
+
+    public static void register(SyntaxRegistry registry) {
+        registry.register(SyntaxRegistry.EXPRESSION, infoBuilder(
+                        ExprMethodOfRequest.class, String.class, "method", "transaction", false)
+                .supplier(ExprMethodOfRequest::new)
+                .build());
     }
 
 }

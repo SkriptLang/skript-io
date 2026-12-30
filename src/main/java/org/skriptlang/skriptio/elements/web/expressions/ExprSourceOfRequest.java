@@ -1,5 +1,7 @@
 package org.skriptlang.skriptio.elements.web.expressions;
 
+import org.skriptlang.skript.registration.SyntaxRegistry;
+import org.skriptlang.skript.registration.SyntaxInfo;
 import ch.njol.skript.doc.*;
 import ch.njol.skript.expressions.base.SimplePropertyExpression;
 import org.jetbrains.annotations.NotNull;
@@ -19,11 +21,6 @@ import org.skriptlang.skriptio.utility.web.Request;
 @Since("1.0.0")
 public class ExprSourceOfRequest extends SimplePropertyExpression<Request, String> {
 
-    static {
-        if (!SkriptIO.isTestMode())
-            register(ExprSourceOfRequest.class, String.class, "source", "request");
-    }
-
     @Override
     protected @NotNull String getPropertyName() {
         return "source";
@@ -42,6 +39,13 @@ public class ExprSourceOfRequest extends SimplePropertyExpression<Request, Strin
     @Override
     public boolean isSingle() {
         return true;
+    }
+
+    public static void register(SyntaxRegistry registry) {
+        registry.register(SyntaxRegistry.EXPRESSION, infoBuilder(
+                        ExprSourceOfRequest.class, String.class, "source", "request", false)
+                .supplier(ExprSourceOfRequest::new)
+                .build());
     }
 
 }

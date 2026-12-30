@@ -1,10 +1,12 @@
 package org.skriptlang.skriptio.elements.web.expressions;
 
+import ch.njol.skript.expressions.base.PropertyExpression;
+import org.skriptlang.skript.registration.SyntaxRegistry;
+import org.skriptlang.skript.registration.SyntaxInfo;
 import ch.njol.skript.Skript;
 import ch.njol.skript.classes.Changer;
 import ch.njol.skript.doc.*;
 import ch.njol.skript.lang.Expression;
-import ch.njol.skript.lang.ExpressionType;
 import ch.njol.skript.lang.SkriptParser;
 import ch.njol.skript.lang.util.SimpleExpression;
 import ch.njol.util.Kleenean;
@@ -28,13 +30,6 @@ import org.skriptlang.skriptio.utility.web.Transaction;
     """)
 @Since("1.0.0")
 public class ExprHeaderOfRequest extends SimpleExpression<String> {
-
-    static {
-        if (!SkriptIO.isTestMode())
-            Skript.registerExpression(ExprHeaderOfRequest.class, String.class, ExpressionType.PROPERTY,
-                "[the] %string% header of %transaction%",
-                "%transaction%'[s] %string% header");
-    }
 
     private Expression<Transaction> requestExpression;
     private Expression<String> headerExpression;
@@ -94,6 +89,16 @@ public class ExprHeaderOfRequest extends SimpleExpression<String> {
     @Override
     public @NotNull String toString(@Nullable Event event, boolean debug) {
         return "the " + headerExpression.toString(event, debug) + " of " + requestExpression.toString(event, debug);
+    }
+
+    public static void register(SyntaxRegistry registry) {
+        registry.register(SyntaxRegistry.EXPRESSION, SyntaxInfo.Expression.builder(ExprHeaderOfRequest.class, String.class)
+                .supplier(ExprHeaderOfRequest::new)
+                .priority(PropertyExpression.DEFAULT_PRIORITY)
+                .addPatterns(
+                        "[the] %string% header of %transaction%",
+                        "%transaction%'[s] %string% header")
+                .build());
     }
 
 }

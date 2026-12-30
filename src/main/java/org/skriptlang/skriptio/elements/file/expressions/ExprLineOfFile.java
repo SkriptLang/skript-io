@@ -1,9 +1,10 @@
 package org.skriptlang.skriptio.elements.file.expressions;
 
+import org.skriptlang.skript.registration.SyntaxRegistry;
+import org.skriptlang.skript.registration.SyntaxInfo;
 import ch.njol.skript.Skript;
 import ch.njol.skript.doc.*;
 import ch.njol.skript.lang.Expression;
-import ch.njol.skript.lang.ExpressionType;
 import ch.njol.skript.lang.SkriptParser;
 import ch.njol.skript.lang.util.SimpleExpression;
 import ch.njol.util.Kleenean;
@@ -19,11 +20,6 @@ import org.skriptlang.skriptio.utility.file.FileController;
 @Example("broadcast line 1 of the current file")
 @Since("1.0.0")
 public class ExprLineOfFile extends SimpleExpression<String> {
-
-    static {
-        if (!SkriptIO.isTestMode())
-            Skript.registerExpression(ExprLineOfFile.class, String.class, ExpressionType.SIMPLE, "line %number% of %file%");
-    }
 
     private Expression<Number> lineExpression;
     private Expression<FileController> fileExpression;
@@ -64,6 +60,14 @@ public class ExprLineOfFile extends SimpleExpression<String> {
     @Override
     public @NotNull String toString(@Nullable Event event, boolean debug) {
         return "line " + " of " + fileExpression.toString(event, debug);
+    }
+
+    public static void register(SyntaxRegistry registry) {
+        registry.register(SyntaxRegistry.EXPRESSION, SyntaxInfo.Expression.builder(ExprLineOfFile.class, String.class)
+                .supplier(ExprLineOfFile::new)
+                .priority(SyntaxInfo.SIMPLE)
+                .addPatterns("line %number% of %file%")
+                .build());
     }
 
 }

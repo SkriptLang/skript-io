@@ -19,7 +19,6 @@ import org.skriptlang.skriptio.utility.CloseTrigger;
 import org.skriptlang.skriptio.utility.Readable;
 import org.skriptlang.skriptio.utility.web.IncomingResponse;
 import org.skriptlang.skriptio.utility.web.OutgoingRequest;
-
 import java.io.IOException;
 import java.util.Collections;
 import java.util.List;
@@ -50,12 +49,6 @@ import java.util.WeakHashMap;
 public class SecAcceptResponse extends EffectSection {
 
     private static final Map<Event, Stack<IncomingResponse>> requestMap = Collections.synchronizedMap(new WeakHashMap<>());
-
-    static {
-        if (false)
-            Skript.registerSection(SecAcceptResponse.class, "accept [the] response", "expect [the] response",
-                                   "await [the] response");
-    }
 
     private static Readable getCurrentRequest(Event event) {
         if (event == null) {

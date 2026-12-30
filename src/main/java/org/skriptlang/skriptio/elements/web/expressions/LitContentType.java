@@ -1,9 +1,10 @@
 package org.skriptlang.skriptio.elements.web.expressions;
 
+import org.skriptlang.skript.registration.SyntaxRegistry;
+import org.skriptlang.skript.registration.SyntaxInfo;
 import ch.njol.skript.Skript;
 import ch.njol.skript.doc.*;
 import ch.njol.skript.lang.Expression;
-import ch.njol.skript.lang.ExpressionType;
 import ch.njol.skript.lang.SkriptParser;
 import ch.njol.skript.lang.util.SimpleLiteral;
 import ch.njol.util.Kleenean;
@@ -12,7 +13,6 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.skriptlang.skriptio.SkriptIO;
 import org.skriptlang.skriptio.utility.web.ContentType;
-
 import java.util.Arrays;
 
 @Name("Content Type")
@@ -47,9 +47,8 @@ public class LitContentType extends SimpleLiteral<String> {
         ```
         """;
 
-    static {
-        if (!SkriptIO.isTestMode())
-            Skript.registerExpression(LitContentType.class, String.class, ExpressionType.SIMPLE, typeNames);
+    public static String[] patterns() {
+        return typeNames.clone();
     }
 
     private String type;
@@ -73,6 +72,14 @@ public class LitContentType extends SimpleLiteral<String> {
     @Override
     public @NotNull String toString(@Nullable Event event, boolean debug) {
         return type;
+    }
+
+    public static void register(SyntaxRegistry registry) {
+        registry.register(SyntaxRegistry.EXPRESSION, SyntaxInfo.Expression.builder(LitContentType.class, String.class)
+                .supplier(LitContentType::new)
+                .priority(SyntaxInfo.SIMPLE)
+                .addPatterns(patterns())
+                .build());
     }
 
 }

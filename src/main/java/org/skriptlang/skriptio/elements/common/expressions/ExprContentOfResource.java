@@ -1,5 +1,7 @@
 package org.skriptlang.skriptio.elements.common.expressions;
 
+import org.skriptlang.skript.registration.SyntaxRegistry;
+import org.skriptlang.skript.registration.SyntaxInfo;
 import ch.njol.skript.Skript;
 import ch.njol.skript.classes.Changer;
 import ch.njol.skript.classes.ClassInfo;
@@ -23,7 +25,6 @@ import org.skriptlang.skriptio.format.FormatInfo;
 import org.skriptlang.skriptio.utility.Readable;
 import org.skriptlang.skriptio.utility.Resource;
 import org.skriptlang.skriptio.utility.Writable;
-
 import java.util.Map;
 
 @Name("Contents of Resource")
@@ -43,11 +44,6 @@ import java.util.Map;
         """)
 @Since("1.0.0")
 public class ExprContentOfResource extends SimplePropertyExpression<Resource, Object> {
-
-    static {
-        if (!SkriptIO.isTestMode())
-            register(ExprContentOfResource.class, Object.class, "%*classinfo% content[s]", "resource");
-    }
 
     private ClassInfo<?> classInfo;
     private boolean isString, isFormat;
@@ -193,6 +189,13 @@ public class ExprContentOfResource extends SimplePropertyExpression<Resource, Ob
             return info.getFormat().isSingular();
         }
         return true;
+    }
+
+    public static void register(SyntaxRegistry registry) {
+        registry.register(SyntaxRegistry.EXPRESSION, infoBuilder(
+                        ExprContentOfResource.class, Object.class, "%*classinfo% content[s]", "resource", false)
+                .supplier(ExprContentOfResource::new)
+                .build());
     }
 
 }

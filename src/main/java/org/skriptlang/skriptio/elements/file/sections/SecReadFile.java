@@ -1,5 +1,7 @@
 package org.skriptlang.skriptio.elements.file.sections;
 
+import org.skriptlang.skript.registration.SyntaxRegistry;
+import org.skriptlang.skript.registration.SyntaxInfo;
 import ch.njol.skript.Skript;
 import ch.njol.skript.doc.*;
 import ch.njol.skript.lang.TriggerItem;
@@ -8,10 +10,8 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.skriptlang.skriptio.SkriptIO;
 import org.skriptlang.skriptio.utility.file.FileController;
-
 import java.io.File;
 import java.net.URI;
-
 import static org.skriptlang.skriptio.utility.file.FileController.READ;
 
 @Name("Read File")
@@ -30,11 +30,6 @@ import static org.skriptlang.skriptio.utility.file.FileController.READ;
     """)
 @Since("1.0.0")
 public class SecReadFile extends SecAccessFile {
-
-    static {
-        if (!SkriptIO.isTestMode())
-            Skript.registerSection(SecReadFile.class, "read [(a|the)] file [at] %path%");
-    }
 
     @Override
     protected @Nullable TriggerItem walk(@NotNull Event event) {
@@ -61,6 +56,11 @@ public class SecReadFile extends SecAccessFile {
     @Override
     public @NotNull String toString(@Nullable Event event, boolean debug) {
         return "read file " + pathExpression.toString(event, debug);
+    }
+
+    public static void register(SyntaxRegistry registry) {
+        registry.register(SyntaxRegistry.SECTION, SyntaxInfo.simple(SecReadFile.class, SecReadFile::new,
+                "read [(a|the)] file [at] %path%"));
     }
 
 }

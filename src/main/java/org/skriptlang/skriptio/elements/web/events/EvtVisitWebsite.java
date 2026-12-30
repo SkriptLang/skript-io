@@ -1,16 +1,11 @@
 package org.skriptlang.skriptio.elements.web.events;
 
-import ch.njol.skript.Skript;
 import ch.njol.skript.doc.*;
 import ch.njol.skript.lang.Literal;
 import ch.njol.skript.lang.SkriptEvent;
 import ch.njol.skript.lang.SkriptParser;
-import ch.njol.skript.registrations.EventValues;
 import org.bukkit.event.Event;
 import org.jetbrains.annotations.NotNull;
-import org.skriptlang.skriptio.event.VisitWebsiteEvent;
-import org.skriptlang.skriptio.utility.web.WebServer;
-
 import static org.skriptlang.skriptio.elements.web.events.EvtVisitWebsite.*;
 
 @Name(NAME)
@@ -28,18 +23,6 @@ public class EvtVisitWebsite extends SkriptEvent {
         
         While requests can be read and responded to in this event listener,
         it is much safer to use the dedicated website section.""";
-
-    static {
-        if (false) { // todo this is dangerous currently
-            Skript.registerEvent(NAME, EvtVisitWebsite.class, VisitWebsiteEvent.class,
-                                 "website visit", "visiting [a] website", "web[site] request")
-                  .description(DESCRIPTION)
-                  .examples("on website visit:",
-                            "\tset the status code to 200")
-                  .since(SINCE);
-            EventValues.registerEventValue(VisitWebsiteEvent.class, WebServer.class, VisitWebsiteEvent::getServer, 0);
-        }
-    }
 
     public EvtVisitWebsite() {
     }

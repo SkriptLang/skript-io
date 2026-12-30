@@ -1,5 +1,7 @@
 package org.skriptlang.skriptio.elements.common.expressions;
 
+import org.skriptlang.skript.registration.SyntaxRegistry;
+import org.skriptlang.skript.registration.SyntaxInfo;
 import ch.njol.skript.doc.*;
 import ch.njol.skript.expressions.base.SimplePropertyExpression;
 import org.jetbrains.annotations.NotNull;
@@ -20,11 +22,6 @@ import org.skriptlang.skriptio.SkriptIO;
 @Since("1.0.0")
 public class ExprErrorMessage extends SimplePropertyExpression<Throwable, String> {
 
-    static {
-        if (!SkriptIO.isTestMode())
-            register(ExprErrorMessage.class, String.class, "message", "error");
-    }
-
     @Override
     protected @NotNull String getPropertyName() {
         return "message";
@@ -38,6 +35,13 @@ public class ExprErrorMessage extends SimplePropertyExpression<Throwable, String
     @Override
     public @NotNull Class<? extends String> getReturnType() {
         return String.class;
+    }
+
+    public static void register(SyntaxRegistry registry) {
+        registry.register(SyntaxRegistry.EXPRESSION, infoBuilder(
+                        ExprErrorMessage.class, String.class, "message", "error", false)
+                .supplier(ExprErrorMessage::new)
+                .build());
     }
 
 }

@@ -1,5 +1,7 @@
 package org.skriptlang.skriptio.elements.file.expressions;
 
+import org.skriptlang.skript.registration.SyntaxRegistry;
+import org.skriptlang.skript.registration.SyntaxInfo;
 import ch.njol.skript.classes.Changer;
 import ch.njol.skript.doc.*;
 import ch.njol.skript.expressions.base.SimplePropertyExpression;
@@ -11,7 +13,6 @@ import org.skriptlang.skriptio.SkriptIO;
 import org.skriptlang.skriptio.utility.Readable;
 import org.skriptlang.skriptio.utility.Writable;
 import org.skriptlang.skriptio.utility.file.FileController;
-
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStream;
@@ -34,11 +35,6 @@ import java.util.concurrent.atomic.AtomicReference;
         """)
 @Since("1.0.0")
 public class ExprLinesOfFile extends SimplePropertyExpression<Readable, String> {
-
-    static {
-        if (!SkriptIO.isTestMode())
-            register(ExprLinesOfFile.class, String.class, "lines", "readable");
-    }
 
     @Override
     protected @NotNull String getPropertyName() {
@@ -149,6 +145,13 @@ public class ExprLinesOfFile extends SimplePropertyExpression<Readable, String> 
     @Override
     public boolean isSingle() {
         return false;
+    }
+
+    public static void register(SyntaxRegistry registry) {
+        registry.register(SyntaxRegistry.EXPRESSION, infoBuilder(
+                        ExprLinesOfFile.class, String.class, "lines", "readable", false)
+                .supplier(ExprLinesOfFile::new)
+                .build());
     }
 
 }

@@ -1,5 +1,7 @@
 package org.skriptlang.skriptio.elements.common.effects;
 
+import org.skriptlang.skript.registration.SyntaxRegistry;
+import org.skriptlang.skript.registration.SyntaxInfo;
 import ch.njol.skript.Skript;
 import ch.njol.skript.classes.Changer;
 import ch.njol.skript.classes.ClassInfo;
@@ -17,7 +19,6 @@ import org.skriptlang.skriptio.format.FormatInfo;
 import org.skriptlang.skriptio.utility.Readable;
 import org.skriptlang.skriptio.utility.Resource;
 import org.skriptlang.skriptio.utility.Writable;
-
 import java.io.ByteArrayInputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -57,15 +58,6 @@ import java.util.Map;
 public class EffEncode extends Effect {
 
     private static final String SEPARATOR = Variable.SEPARATOR;
-
-    static {
-        if (!SkriptIO.isTestMode()) {
-            Skript.registerEffect(EffEncode.class,
-                    "encode %object% as %*classinfo% (in|[in]to) %~objects%",
-                    "decode %~objects% from %*classinfo% (in|[in]to) %object%"
-            );
-        }
-    }
 
     protected FormatInfo<?> classInfo;
     private Expression<Object> sourceExpression;
@@ -287,6 +279,12 @@ public class EffEncode extends Effect {
             }
         }
         return true;
+    }
+
+    public static void register(SyntaxRegistry registry) {
+        registry.register(SyntaxRegistry.EFFECT, SyntaxInfo.simple(EffEncode.class, EffEncode::new,
+                "encode %object% as %*classinfo% (in|[in]to) %~objects%",
+                "decode %~objects% from %*classinfo% (in|[in]to) %object%"));
     }
 
 }

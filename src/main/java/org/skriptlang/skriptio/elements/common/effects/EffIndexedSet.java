@@ -1,5 +1,7 @@
 package org.skriptlang.skriptio.elements.common.effects;
 
+import org.skriptlang.skript.registration.SyntaxRegistry;
+import org.skriptlang.skript.registration.SyntaxInfo;
 import ch.njol.skript.Skript;
 import ch.njol.skript.classes.ClassInfo;
 import ch.njol.skript.doc.*;
@@ -14,7 +16,6 @@ import org.jetbrains.annotations.Nullable;
 import org.skriptlang.skriptio.SkriptIO;
 import org.skriptlang.skriptio.format.FormatInfo;
 import org.skriptlang.skriptio.utility.Resource;
-
 import java.util.Map;
 
 @Name("Change: Indexed Set")
@@ -31,15 +32,6 @@ Used for converting resources from encoded formats (e.g. json, yaml) to indexed 
         """)
 @Since("1.0.0")
 public class EffIndexedSet extends EffEncode {
-
-    static {
-        if (!SkriptIO.isTestMode()) {
-            Skript.registerEffect(EffIndexedSet.class,
-                    "set %~objects% to [the] %*classinfo% content[s] of %resource%",
-                    "set %~objects% to %resource%'[s] %*classinfo% content[s]"
-            );
-        }
-    }
 
     private Expression<Resource> sourceExpression;
     private Variable<?> target;
@@ -75,6 +67,12 @@ public class EffIndexedSet extends EffEncode {
     public @NotNull String toString(@Nullable Event event, boolean debug) {
         return "set " + target.toString(event, debug) + " to the " +
             classInfo.getCodeName() + " contents of " + sourceExpression.toString(event, debug);
+    }
+
+    public static void register(SyntaxRegistry registry) {
+        registry.register(SyntaxRegistry.EFFECT, SyntaxInfo.simple(EffIndexedSet.class, EffIndexedSet::new,
+                "set %~objects% to [the] %*classinfo% content[s] of %resource%",
+                "set %~objects% to %resource%'[s] %*classinfo% content[s]"));
     }
 
 }
