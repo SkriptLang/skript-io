@@ -1,11 +1,13 @@
 package org.skriptlang.skriptio.elements.file.expressions;
 
+import ch.njol.skript.Skript;
 import ch.njol.skript.doc.Description;
 import ch.njol.skript.doc.Example;
 import ch.njol.skript.doc.Name;
 import ch.njol.skript.doc.Since;
 import ch.njol.skript.lang.Expression;
 import ch.njol.skript.lang.SkriptParser.ParseResult;
+import ch.njol.skript.lang.SyntaxStringBuilder;
 import ch.njol.skript.lang.util.SimpleExpression;
 import ch.njol.util.Kleenean;
 import org.bukkit.event.Event;
@@ -13,6 +15,8 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.skriptlang.skript.registration.SyntaxInfo;
 import org.skriptlang.skript.registration.SyntaxRegistry;
+import org.skriptlang.skriptio.SkriptIO;
+import org.skriptlang.skriptio.elements.file.sections.SecAccessFile;
 import org.skriptlang.skriptio.utility.file.FileController;
 
 @Name("Line of File")
@@ -26,19 +30,21 @@ public class ExprLineOfFile extends SimpleExpression<String> {
         registry.register(SyntaxRegistry.EXPRESSION, SyntaxInfo.Expression.builder(ExprLineOfFile.class, String.class)
                 .supplier(ExprLineOfFile::new)
                 .priority(SyntaxInfo.SIMPLE)
-                .addPatterns("line %number% of %file%")
+                .addPatterns("line %number% of [the] [current] file")
                 .build());
     }
 
     private Expression<Number> lineExpression;
-    private Expression<FileController> fileExpression;
 
     @Override
     @SuppressWarnings("unchecked")
     public boolean init(Expression<?>[] expressions, int matchedPattern, @NotNull Kleenean isDelayed,
                         @NotNull ParseResult result) {
+        if (!getParser().isCurrentSection(SecAccessFile.class)) {
+            Skript.error("You can't use '" + result.expr + "' outside a file access section.");
+            return false;
+        }
         lineExpression = (Expression<Number>) expressions[0];
-        fileExpression = (Expression<FileController>) expressions[1];
         return true;
     }
 
@@ -58,7 +64,7 @@ public class ExprLineOfFile extends SimpleExpression<String> {
         int line = lineNumber != null
                 ? Math.max(0, (lineNumber.intValue() - 1))
                 : 0;
-        FileController file = fileExpression.getSingle(event);
+        FileController file = SkriptIO.runtime().files().current(event);
         if (file == null) {
             return new String[0];
         }
@@ -68,7 +74,9 @@ public class ExprLineOfFile extends SimpleExpression<String> {
 
     @Override
     public @NotNull String toString(@Nullable Event event, boolean debug) {
-        return "line " + " of " + fileExpression.toString(event, debug);
+        return new SyntaxStringBuilder(event, debug)
+                .append("line", lineExpression, "of the current file")
+                .toString();
     }
 
 }

@@ -19,6 +19,15 @@ test "delayed file read":
     assert unsafely {_text} is "delayed" with "delayed file content was '%{_text}%'"
     delete file ./test/skriptio-delayed.txt
 
+test "line of file":
+    create file ./test/skriptio-lines.txt:
+        set the text content of the file to "first%newline%second"
+    set {_line} to ""
+    read file ./test/skriptio-lines.txt:
+        set {_line} to line 2 of the current file
+    assert unsafely {_line} is "second" with "line was '%{_line}%'"
+    delete file ./test/skriptio-lines.txt
+
 test "file path policy rejects outside root":
     create file "../skriptio-outside-test.txt"
     assert unsafely file "../skriptio-outside-test.txt" does not exist with "outside file was created"
