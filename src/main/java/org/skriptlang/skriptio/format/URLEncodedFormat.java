@@ -1,9 +1,8 @@
 package org.skriptlang.skriptio.format;
 
-import org.jetbrains.annotations.Nullable;
-import org.skriptlang.skriptio.SkriptIO;
-
-import java.io.*;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.net.URLDecoder;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
@@ -15,32 +14,19 @@ public class URLEncodedFormat extends Format<String> {
     }
 
     @Override
-    protected @Nullable String[] from(InputStream stream) throws IOException {
-        StringBuilder builder = new StringBuilder();
-        try (BufferedReader reader = new BufferedReader(new InputStreamReader(stream))) {
-            String read;
-            while ((read = reader.readLine()) != null) {
-                builder.append(read);
-            }
-        }
-        return new String[] {URLDecoder.decode(builder.toString(), StandardCharsets.UTF_8)};
-    }
-
-    @Override
-    protected void to(OutputStream stream, String... values) {
-        try (Writer writer = new OutputStreamWriter(stream)) {
-            for (String value : values) {
-                if (value == null) continue;
-                writer.write(URLEncoder.encode(value, StandardCharsets.UTF_8));
-            }
-        } catch (IOException ex) {
-            SkriptIO.error(ex);
+    protected String from(InputStream stream) throws IOException {
+        String encoded = new String(stream.readAllBytes(), StandardCharsets.UTF_8);
+        try {
+            return URLDecoder.decode(encoded, StandardCharsets.UTF_8);
+        } catch (IllegalArgumentException ex) {
+            throw new IOException("Invalid URL-encoded content", ex);
         }
     }
 
     @Override
-    protected void to(OutputStream stream, @Nullable String value) {
-        throw new IllegalStateException();
+    protected void to(OutputStream stream, String value) throws IOException {
+        String encoded = URLEncoder.encode(value, StandardCharsets.UTF_8);
+        stream.write(encoded.getBytes(StandardCharsets.UTF_8));
     }
 
 }

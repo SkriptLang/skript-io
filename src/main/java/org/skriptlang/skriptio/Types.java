@@ -30,6 +30,7 @@ import java.io.File;
 import java.io.IOException;
 import java.io.StreamCorruptedException;
 import java.net.URI;
+import java.util.Locale;
 
 public class Types {
 
@@ -231,7 +232,7 @@ public class Types {
         FormatInfo<?> info = format.getInfo();
         Classes.registerClass(info.name(format.getName() + " (File Format)")
                 .description("A special converter for the " + info.getCodeName() + " file format.")
-                .examples("the " + format.getName().toLowerCase() + " content of the file")
+                .examples("the " + format.getName().toLowerCase(Locale.ROOT) + " content of the file")
                 .since(SkriptIO.getInstance().getPluginMeta().getVersion()));
     }
 

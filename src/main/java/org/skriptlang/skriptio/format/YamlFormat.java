@@ -2,9 +2,15 @@ package org.skriptlang.skriptio.format;
 
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
-import org.jetbrains.annotations.Nullable;
 
-import java.io.*;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.io.OutputStream;
+import java.io.OutputStreamWriter;
+import java.io.Reader;
+import java.io.Writer;
+import java.nio.charset.StandardCharsets;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -16,25 +22,21 @@ public class YamlFormat extends Format<Map<String, Object>> {
     }
 
     @Override
-    protected @Nullable Map<String, Object>[] from(InputStream stream) throws IOException {
+    protected Map<String, Object> from(InputStream stream) throws IOException {
         Map<String, Object> map = new LinkedHashMap<>();
-        try (Reader reader = new InputStreamReader(stream)) {
+        try (Reader reader = new InputStreamReader(stream, StandardCharsets.UTF_8)) {
             YamlConfiguration file = YamlConfiguration.loadConfiguration(reader);
             read(file, map);
         }
-        // noinspection unchecked
-        return new Map[]{ map };
+        return map;
     }
 
     @Override
     protected void to(OutputStream stream, Map<String, Object> value) throws IOException {
-        if (value == null) {
-            return;
-        }
         YamlConfiguration file = new YamlConfiguration();
         write(file, value);
         String data = file.saveToString();
-        try (Writer writer = new OutputStreamWriter(stream)) {
+        try (Writer writer = new OutputStreamWriter(stream, StandardCharsets.UTF_8)) {
             writer.write(data);
         }
     }
@@ -44,7 +46,7 @@ public class YamlFormat extends Format<Map<String, Object>> {
         for (String key : section.getKeys(false)) {
             Object found = section.get(key), value;
             if (found instanceof ConfigurationSection child) {
-                value = new LinkedHashMap<>();
+                value = new LinkedHashMap<String, Object>();
                 read(child, (Map<String, Object>) value);
             } else {
                 value = found;

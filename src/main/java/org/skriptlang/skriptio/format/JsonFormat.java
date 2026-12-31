@@ -6,7 +6,13 @@ import com.google.gson.JsonParseException;
 import com.google.gson.reflect.TypeToken;
 import org.jetbrains.annotations.Nullable;
 
-import java.io.*;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.io.OutputStream;
+import java.io.OutputStreamWriter;
+import java.io.Reader;
+import java.io.Writer;
 import java.lang.reflect.Type;
 import java.nio.charset.StandardCharsets;
 import java.util.Map;
@@ -27,10 +33,9 @@ public class JsonFormat extends Format<Map<String, Object>> {
     }
 
     @Override
-    protected @Nullable Map<String, Object>[] from(InputStream stream) throws IOException {
+    protected @Nullable Map<String, Object> from(InputStream stream) throws IOException {
         try (Reader reader = new InputStreamReader(stream, StandardCharsets.UTF_8)) {
-            Map<String, Object> map = GSON.fromJson(reader, MAP_TYPE);
-            return new Map[]{map};
+            return GSON.fromJson(reader, MAP_TYPE);
         } catch (JsonParseException ex) {
             throw new IOException("Invalid JSON content", ex);
         }

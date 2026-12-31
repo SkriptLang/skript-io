@@ -8,6 +8,7 @@ import ch.njol.skript.doc.Since;
 import ch.njol.skript.lang.Expression;
 import ch.njol.skript.lang.Literal;
 import ch.njol.skript.lang.SkriptParser.ParseResult;
+import ch.njol.skript.lang.SyntaxStringBuilder;
 import ch.njol.skript.lang.Variable;
 import ch.njol.util.Kleenean;
 import org.bukkit.event.Event;
@@ -68,13 +69,16 @@ public class EffIndexedSet extends EffEncode {
     @Override
     protected void execute(@NotNull Event event) {
         Object source = deserialize(sourceExpression.getSingle(event));
-        change(target, source, event);
+        if (source != null) {
+            change(target, source, event);
+        }
     }
 
     @Override
     public @NotNull String toString(@Nullable Event event, boolean debug) {
-        return "set " + target.toString(event, debug) + " to the " +
-            classInfo.getCodeName() + " contents of " + sourceExpression.toString(event, debug);
+        return new SyntaxStringBuilder(event, debug)
+                .append("set", target, "to the", classInfo.getCodeName(), "contents of", sourceExpression)
+                .toString();
     }
 
 }

@@ -1,6 +1,7 @@
 package org.skriptlang.skriptio.utility;
 
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 import org.skriptlang.skriptio.SkriptIO;
 import org.skriptlang.skriptio.format.Format;
 
@@ -15,11 +16,11 @@ public interface Writable extends Resource {
         return new SimpleWritable(stream);
     }
 
-    static String format(Format<?> format, Object... source) {
+    static String format(Format<?> format, @Nullable Object source) {
         ByteArrayOutputStream stream = new ByteArrayOutputStream();
         Writable writable = new SimpleWritable(stream);
         format.to(writable, source);
-        return stream.toString(StandardCharsets.UTF_8);
+        return stream.toString(format.charset());
     }
 
     default void write(String text) {

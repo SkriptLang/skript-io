@@ -1,10 +1,9 @@
 package org.skriptlang.skriptio.format;
 
-import org.jetbrains.annotations.Nullable;
-
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.util.zip.GZIPInputStream;
 import java.util.zip.GZIPOutputStream;
@@ -16,20 +15,22 @@ public class GZipFormat extends Format<String> {
     }
 
     @Override
-    protected @Nullable String[] from(InputStream stream) throws IOException {
+    protected String from(InputStream stream) throws IOException {
         try (GZIPInputStream input = new GZIPInputStream(stream)) {
-            byte[] bytes = input.readAllBytes();
-            return new String[] {new String(bytes, StandardCharsets.UTF_8)};
+            return new String(input.readAllBytes(), StandardCharsets.UTF_8);
         }
     }
 
     @Override
-    protected void to(OutputStream stream, @Nullable String value) throws IOException {
-        if (value == null) return;
+    protected void to(OutputStream stream, String value) throws IOException {
         try (GZIPOutputStream output = new GZIPOutputStream(stream)) {
             output.write(value.getBytes(StandardCharsets.UTF_8));
-            output.flush();
         }
+    }
+
+    @Override
+    public Charset charset() {
+        return StandardCharsets.ISO_8859_1;
     }
 
 }

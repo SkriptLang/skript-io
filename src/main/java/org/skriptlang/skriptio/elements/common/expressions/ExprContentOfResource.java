@@ -65,16 +65,14 @@ public class ExprContentOfResource extends SimplePropertyExpression<Resource, Ob
         setExpr((Expression<Resource>) expressions[1 - matchedPattern]);
         classInfo = ((Literal<ClassInfo<?>>) expressions[matchedPattern]).getSingle();
         returnType = classInfo.getC();
-        if (returnType == Map.class) {
-            return false; // this needs indexed set
-        }
-        if (returnType == String.class) {
-            return isString = true;
-        }
         if (classInfo instanceof FormatInfo<?>) {
+            if (returnType == Map.class) {
+                return false; // this needs indexed set
+            }
             isFormat = true;
-        }
-        else {
+        } else if (returnType == String.class) {
+            isString = true;
+        } else {
             Parser<?> parser = classInfo.getParser();
             if (parser == null) { // TODO special parse context?
                 Skript.error("Content cannot be parsed as " + classInfo.getName().withIndefiniteArticle());
@@ -111,7 +109,8 @@ public class ExprContentOfResource extends SimplePropertyExpression<Resource, Ob
         if (isString) {
             return new String[] {readable.readAll()};
         } else if (isFormat && classInfo instanceof FormatInfo<?> info) {
-            return info.getFormat().from(readable);
+            Object value = info.getFormat().from(readable);
+            return value == null ? new Object[0] : new Object[] {value};
         }
 
         Parser<?> parser = classInfo.getParser();
@@ -150,13 +149,10 @@ public class ExprContentOfResource extends SimplePropertyExpression<Resource, Ob
                 writeString(files, delta);
             } else if (isFormat && classInfo instanceof FormatInfo<?> info) {
                 Format<?> format = info.getFormat();
-                Object[] array = new Object[delta.length];
-                for (int i = 0; i < array.length; i++) {
-                    array[i] = Converters.convert(delta[i], returnType);
-                }
+                Object value = Converters.convert(delta[0], returnType);
                 for (Resource file : files) {
                     if (file instanceof Writable writable) {
-                        format.to(writable, array);
+                        format.to(writable, value);
                     }
                 }
             } else {
@@ -194,9 +190,6 @@ public class ExprContentOfResource extends SimplePropertyExpression<Resource, Ob
 
     @Override
     public boolean isSingle() {
-        if (isFormat && classInfo instanceof FormatInfo<?> info) {
-            return info.getFormat().isSingular();
-        }
         return true;
     }
 

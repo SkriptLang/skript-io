@@ -1,9 +1,9 @@
 package org.skriptlang.skriptio.format;
 
-import org.jetbrains.annotations.Nullable;
-import org.skriptlang.skriptio.SkriptIO;
-
-import java.io.*;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.Base64;
 
 public class Base64EncodedFormat extends Format<String> {
@@ -13,34 +13,17 @@ public class Base64EncodedFormat extends Format<String> {
     }
 
     @Override
-    protected @Nullable String[] from(InputStream stream) throws IOException {
-        StringBuilder builder = new StringBuilder();
-        try (BufferedReader reader = new BufferedReader(new InputStreamReader(Base64.getDecoder().wrap(stream)))) {
-            String read;
-            while ((read = reader.readLine()) != null) {
-                builder.append(read);
-            }
-        }
-        return new String[] {builder.toString()};
-    }
-
-    @Override
-    protected void to(OutputStream stream, String... values) {
-        try (Writer writer = new OutputStreamWriter(Base64.getEncoder().wrap(stream))) {
-            for (String value : values) {
-                if (value == null) {
-                    continue;
-                }
-                writer.write(value);
-            }
-        } catch (IOException ex) {
-            SkriptIO.error(ex);
+    protected String from(InputStream stream) throws IOException {
+        try (InputStream input = Base64.getMimeDecoder().wrap(stream)) {
+            return new String(input.readAllBytes(), StandardCharsets.UTF_8);
         }
     }
 
     @Override
-    protected void to(OutputStream stream, @Nullable String value) {
-        throw new IllegalStateException();
+    protected void to(OutputStream stream, String value) throws IOException {
+        try (OutputStream output = Base64.getEncoder().wrap(stream)) {
+            output.write(value.getBytes(StandardCharsets.UTF_8));
+        }
     }
 
 }

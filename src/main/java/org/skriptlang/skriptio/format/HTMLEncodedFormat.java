@@ -1,9 +1,9 @@
 package org.skriptlang.skriptio.format;
 
-import org.jetbrains.annotations.Nullable;
-import org.skriptlang.skriptio.SkriptIO;
-
-import java.io.*;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 
 public class HTMLEncodedFormat extends Format<String> {
@@ -13,146 +13,132 @@ public class HTMLEncodedFormat extends Format<String> {
     }
 
     @Override
-    protected @Nullable String[] from(InputStream stream) throws IOException {
-        StringBuilder builder = new StringBuilder();
-        try (BufferedReader reader = new BufferedReader(new InputStreamReader(stream))) {
-            int c;
-            while ((c = reader.read()) > -1) {
-                /*
-                This is the HTML3 set (it gets ridiculous from 4 onwards).
-                There isn't really any rhyme or reason to what is or isn't escaped,
-                and this lookup table is marginally quicker than a map.
-                 */
-                builder.append(switch (c) {
-                    case '\"' -> "&quot;";
-                    case '&' -> "&amp;";
-                    case '<' -> "&lt;";
-                    case '>' -> "&gt;";
-                    case '\u00A0' -> "&nbsp;";
-                    case '\u00A1' -> "&iexcl;";
-                    case '\u00A2' -> "&cent;";
-                    case '\u00A3' -> "&pound;";
-                    case '\u00A4' -> "&curren;";
-                    case '\u00A5' -> "&yen;";
-                    case '\u00A6' -> "&brvbar;";
-                    case '\u00A7' -> "&sect;";
-                    case '\u00A8' -> "&uml;";
-                    case '\u00A9' -> "&copy;";
-                    case '\u00AA' -> "&ordf;";
-                    case '\u00AB' -> "&laquo;";
-                    case '\u00AC' -> "&not;";
-                    case '\u00AD' -> "&shy;";
-                    case '\u00AE' -> "&reg;";
-                    case '\u00AF' -> "&macr;";
-                    case '\u00B0' -> "&deg;";
-                    case '\u00B1' -> "&plusmn;";
-                    case '\u00B2' -> "&sup2;";
-                    case '\u00B3' -> "&sup3;";
-                    case '\u00B4' -> "&acute;";
-                    case '\u00B5' -> "&micro;";
-                    case '\u00B6' -> "&para;";
-                    case '\u00B7' -> "&middot;";
-                    case '\u00B8' -> "&cedil;";
-                    case '\u00B9' -> "&sup1;";
-                    case '\u00BA' -> "&ordm;";
-                    case '\u00BB' -> "&raquo;";
-                    case '\u00BC' -> "&frac14;";
-                    case '\u00BD' -> "&frac12;";
-                    case '\u00BE' -> "&frac34;";
-                    case '\u00BF' -> "&iquest;";
-                    case '\u00C0' -> "&Agrave;";
-                    case '\u00C1' -> "&Aacute;";
-                    case '\u00C2' -> "&Acirc;";
-                    case '\u00C3' -> "&Atilde;";
-                    case '\u00C4' -> "&Auml;";
-                    case '\u00C5' -> "&Aring;";
-                    case '\u00C6' -> "&AElig;";
-                    case '\u00C7' -> "&Ccedil;";
-                    case '\u00C8' -> "&Egrave;";
-                    case '\u00C9' -> "&Eacute;";
-                    case '\u00CA' -> "&Ecirc;";
-                    case '\u00CB' -> "&Euml;";
-                    case '\u00CC' -> "&Igrave;";
-                    case '\u00CD' -> "&Iacute;";
-                    case '\u00CE' -> "&Icirc;";
-                    case '\u00CF' -> "&Iuml;";
-                    case '\u00D0' -> "&ETH;";
-                    case '\u00D1' -> "&Ntilde;";
-                    case '\u00D2' -> "&Ograve;";
-                    case '\u00D3' -> "&Oacute;";
-                    case '\u00D4' -> "&Ocirc;";
-                    case '\u00D5' -> "&Otilde;";
-                    case '\u00D6' -> "&Ouml;";
-                    case '\u00D7' -> "&times;";
-                    case '\u00D8' -> "&Oslash;";
-                    case '\u00D9' -> "&Ugrave;";
-                    case '\u00DA' -> "&Uacute;";
-                    case '\u00DB' -> "&Ucirc;";
-                    case '\u00DC' -> "&Uuml;";
-                    case '\u00DD' -> "&Yacute;";
-                    case '\u00DE' -> "&THORN;";
-                    case '\u00DF' -> "&szlig;";
-                    case '\u00E0' -> "&agrave;";
-                    case '\u00E1' -> "&aacute;";
-                    case '\u00E2' -> "&acirc;";
-                    case '\u00E3' -> "&atilde;";
-                    case '\u00E4' -> "&auml;";
-                    case '\u00E5' -> "&aring;";
-                    case '\u00E6' -> "&aelig;";
-                    case '\u00E7' -> "&ccedil;";
-                    case '\u00E8' -> "&egrave;";
-                    case '\u00E9' -> "&eacute;";
-                    case '\u00EA' -> "&ecirc;";
-                    case '\u00EB' -> "&euml;";
-                    case '\u00EC' -> "&igrave;";
-                    case '\u00ED' -> "&iacute;";
-                    case '\u00EE' -> "&icirc;";
-                    case '\u00EF' -> "&iuml;";
-                    case '\u00F0' -> "&eth;";
-                    case '\u00F1' -> "&ntilde;";
-                    case '\u00F2' -> "&ograve;";
-                    case '\u00F3' -> "&oacute;";
-                    case '\u00F4' -> "&ocirc;";
-                    case '\u00F5' -> "&otilde;";
-                    case '\u00F6' -> "&ouml;";
-                    case '\u00F7' -> "&divide;";
-                    case '\u00F8' -> "&oslash;";
-                    case '\u00F9' -> "&ugrave;";
-                    case '\u00FA' -> "&uacute;";
-                    case '\u00FB' -> "&ucirc;";
-                    case '\u00FC' -> "&uuml;";
-                    case '\u00FD' -> "&yacute;";
-                    case '\u00FE' -> "&thorn;";
-                    case '\u00FF' -> "&yuml;";
-                    default -> {
-                        if (Character.isLetterOrDigit(c)) yield c;
-                        yield String.format("&#x%x;", c);
+    protected String from(InputStream stream) throws IOException {
+        String encoded = new String(stream.readAllBytes(), StandardCharsets.UTF_8);
+        return HTMLUtilities.unescapeHtml(encoded);
+    }
+
+    @Override
+    protected void to(OutputStream stream, String value) throws IOException {
+        stream.write(escape(value).getBytes(StandardCharsets.UTF_8));
+    }
+
+    private static String escape(String input) {
+        StringBuilder builder = new StringBuilder(input.length());
+        for (int i = 0; i < input.length(); ) {
+            int codePoint = input.codePointAt(i);
+            i += Character.charCount(codePoint);
+            switch (codePoint) {
+                case '\"' -> builder.append("&quot;");
+                case '&' -> builder.append("&amp;");
+                case '<' -> builder.append("&lt;");
+                case '>' -> builder.append("&gt;");
+                case '\u00A0' -> builder.append("&nbsp;");
+                case '\u00A1' -> builder.append("&iexcl;");
+                case '\u00A2' -> builder.append("&cent;");
+                case '\u00A3' -> builder.append("&pound;");
+                case '\u00A4' -> builder.append("&curren;");
+                case '\u00A5' -> builder.append("&yen;");
+                case '\u00A6' -> builder.append("&brvbar;");
+                case '\u00A7' -> builder.append("&sect;");
+                case '\u00A8' -> builder.append("&uml;");
+                case '\u00A9' -> builder.append("&copy;");
+                case '\u00AA' -> builder.append("&ordf;");
+                case '\u00AB' -> builder.append("&laquo;");
+                case '\u00AC' -> builder.append("&not;");
+                case '\u00AD' -> builder.append("&shy;");
+                case '\u00AE' -> builder.append("&reg;");
+                case '\u00AF' -> builder.append("&macr;");
+                case '\u00B0' -> builder.append("&deg;");
+                case '\u00B1' -> builder.append("&plusmn;");
+                case '\u00B2' -> builder.append("&sup2;");
+                case '\u00B3' -> builder.append("&sup3;");
+                case '\u00B4' -> builder.append("&acute;");
+                case '\u00B5' -> builder.append("&micro;");
+                case '\u00B6' -> builder.append("&para;");
+                case '\u00B7' -> builder.append("&middot;");
+                case '\u00B8' -> builder.append("&cedil;");
+                case '\u00B9' -> builder.append("&sup1;");
+                case '\u00BA' -> builder.append("&ordm;");
+                case '\u00BB' -> builder.append("&raquo;");
+                case '\u00BC' -> builder.append("&frac14;");
+                case '\u00BD' -> builder.append("&frac12;");
+                case '\u00BE' -> builder.append("&frac34;");
+                case '\u00BF' -> builder.append("&iquest;");
+                case '\u00C0' -> builder.append("&Agrave;");
+                case '\u00C1' -> builder.append("&Aacute;");
+                case '\u00C2' -> builder.append("&Acirc;");
+                case '\u00C3' -> builder.append("&Atilde;");
+                case '\u00C4' -> builder.append("&Auml;");
+                case '\u00C5' -> builder.append("&Aring;");
+                case '\u00C6' -> builder.append("&AElig;");
+                case '\u00C7' -> builder.append("&Ccedil;");
+                case '\u00C8' -> builder.append("&Egrave;");
+                case '\u00C9' -> builder.append("&Eacute;");
+                case '\u00CA' -> builder.append("&Ecirc;");
+                case '\u00CB' -> builder.append("&Euml;");
+                case '\u00CC' -> builder.append("&Igrave;");
+                case '\u00CD' -> builder.append("&Iacute;");
+                case '\u00CE' -> builder.append("&Icirc;");
+                case '\u00CF' -> builder.append("&Iuml;");
+                case '\u00D0' -> builder.append("&ETH;");
+                case '\u00D1' -> builder.append("&Ntilde;");
+                case '\u00D2' -> builder.append("&Ograve;");
+                case '\u00D3' -> builder.append("&Oacute;");
+                case '\u00D4' -> builder.append("&Ocirc;");
+                case '\u00D5' -> builder.append("&Otilde;");
+                case '\u00D6' -> builder.append("&Ouml;");
+                case '\u00D7' -> builder.append("&times;");
+                case '\u00D8' -> builder.append("&Oslash;");
+                case '\u00D9' -> builder.append("&Ugrave;");
+                case '\u00DA' -> builder.append("&Uacute;");
+                case '\u00DB' -> builder.append("&Ucirc;");
+                case '\u00DC' -> builder.append("&Uuml;");
+                case '\u00DD' -> builder.append("&Yacute;");
+                case '\u00DE' -> builder.append("&THORN;");
+                case '\u00DF' -> builder.append("&szlig;");
+                case '\u00E0' -> builder.append("&agrave;");
+                case '\u00E1' -> builder.append("&aacute;");
+                case '\u00E2' -> builder.append("&acirc;");
+                case '\u00E3' -> builder.append("&atilde;");
+                case '\u00E4' -> builder.append("&auml;");
+                case '\u00E5' -> builder.append("&aring;");
+                case '\u00E6' -> builder.append("&aelig;");
+                case '\u00E7' -> builder.append("&ccedil;");
+                case '\u00E8' -> builder.append("&egrave;");
+                case '\u00E9' -> builder.append("&eacute;");
+                case '\u00EA' -> builder.append("&ecirc;");
+                case '\u00EB' -> builder.append("&euml;");
+                case '\u00EC' -> builder.append("&igrave;");
+                case '\u00ED' -> builder.append("&iacute;");
+                case '\u00EE' -> builder.append("&icirc;");
+                case '\u00EF' -> builder.append("&iuml;");
+                case '\u00F0' -> builder.append("&eth;");
+                case '\u00F1' -> builder.append("&ntilde;");
+                case '\u00F2' -> builder.append("&ograve;");
+                case '\u00F3' -> builder.append("&oacute;");
+                case '\u00F4' -> builder.append("&ocirc;");
+                case '\u00F5' -> builder.append("&otilde;");
+                case '\u00F6' -> builder.append("&ouml;");
+                case '\u00F7' -> builder.append("&divide;");
+                case '\u00F8' -> builder.append("&oslash;");
+                case '\u00F9' -> builder.append("&ugrave;");
+                case '\u00FA' -> builder.append("&uacute;");
+                case '\u00FB' -> builder.append("&ucirc;");
+                case '\u00FC' -> builder.append("&uuml;");
+                case '\u00FD' -> builder.append("&yacute;");
+                case '\u00FE' -> builder.append("&thorn;");
+                case '\u00FF' -> builder.append("&yuml;");
+                default -> {
+                    if (Character.isLetterOrDigit(codePoint)) {
+                        builder.appendCodePoint(codePoint);
+                    } else {
+                        builder.append("&#x").append(Integer.toHexString(codePoint)).append(';');
                     }
-                });
+                }
             }
         }
-        return new String[] {builder.toString()};
-    }
-
-    @Override
-    protected void to(OutputStream stream, String... values) {
-        try (Writer writer = new OutputStreamWriter(stream)) {
-            for (String value : values) {
-                if (value == null) continue;
-                writer.write(unescape(value));
-            }
-        } catch (IOException ex) {
-            SkriptIO.error(ex);
-        }
-    }
-
-    @Override
-    protected void to(OutputStream stream, @Nullable String value) {
-        throw new IllegalStateException();
-    }
-
-    protected String unescape(String input) {
-        return HTMLUtilities.unescapeHtml(input);
+        return builder.toString();
     }
 
 }
@@ -172,7 +158,7 @@ class HTMLUtilities {
     // Tables optimized for smallest .class size (without resorting to compression)
     private static final String[] NAMES                 =
         {"excl", "quot", "num", "dollar", "percnt", "amp", "apos", "lpar", "rpar", "ast", "midast", "plus", "comma",
-            "period", "sol", "colon", "semi", "lt", "equals", "GT", "quest", "commat", "lbrack", "lsqb", "bsol",
+            "period", "sol", "colon", "semi", "lt", "equals", "gt", "quest", "commat", "lbrack", "lsqb", "bsol",
             "rbrack", "rsqb", "Hat", "lowbar", "UnderBar", "DiacriticalGrave", "grave", "lbrace", "lcub", "verbar",
             "vert", "VerticalLine", "rbrace", "rcub", "nbsp", "NonBreakingSpace", "iexcl", "cent", "pound", "curren",
             "yen", "brvbar", "sect", "die", "Dot", "DoubleDot", "uml", "copy", "ordf", "laquo", "not", "shy",

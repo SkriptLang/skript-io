@@ -7,8 +7,12 @@ import ch.njol.skript.doc.Description;
 import ch.njol.skript.doc.Example;
 import ch.njol.skript.doc.Name;
 import ch.njol.skript.doc.Since;
-import ch.njol.skript.lang.*;
+import ch.njol.skript.lang.Effect;
+import ch.njol.skript.lang.Expression;
+import ch.njol.skript.lang.Literal;
 import ch.njol.skript.lang.SkriptParser.ParseResult;
+import ch.njol.skript.lang.SyntaxStringBuilder;
+import ch.njol.skript.lang.Variable;
 import ch.njol.skript.variables.Variables;
 import ch.njol.util.Kleenean;
 import ch.njol.util.StringUtils;
@@ -24,7 +28,6 @@ import org.skriptlang.skriptio.utility.Resource;
 import org.skriptlang.skriptio.utility.Writable;
 
 import java.io.ByteArrayInputStream;
-import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -107,60 +110,94 @@ public class EffEncode extends Effect {
 
     @Override
     protected void execute(@NotNull Event event) {
-        // Converts the source to the target
-        Object source, target;
-        Object converted;
+        Format<?> format = classInfo.getFormat();
         if (isEncoding) {
-            source = sourceExpression.getSingle(event);
-            if (isMap) {
-                if (source instanceof Resource resource) {
-                    converted = deserialize(resource);
-                } else {
-                    converted = mapFormat(String.valueOf(source));
-                }
-            } else {
-                if (source instanceof Resource resource) {
-                    converted = deserializeSingle(resource);
-                } else {
-                    converted = mapFormatSingle(String.valueOf(source));
-                }
-            }
-            change(targetVariable, converted, event);
+            encode(event, format);
         } else {
-            if (isMap) {
-                assert targetVariable != null;
-                target = targetExpression.getSingle(event);
-                String name = StringUtils.substring(targetVariable.getName().toString(event), 0, -1);
-                converted = Variables.getVariable(name + "*", event, targetVariable.isLocal());
-                if (converted instanceof Map<?, ?> map) {
-                    convertLists(map);
-                }
-            } else {
-                target = targetExpression.getSingle(event);
-                converted = sourceExpression.getSingle(event);
-            }
-            Format<?> format = classInfo.getFormat();
-            if (target instanceof Writable writable) {
-                format.to(writable, converted);
-            } else {
-                targetExpression.change(event, new Object[]{Writable.format(format, converted)}, Changer.ChangeMode.SET);
-            }
+            decode(event, format);
         }
     }
 
-    @Override
-    public @NotNull String toString(@Nullable Event event, boolean debug) {
-        if (isEncoding) {
-            return "encode " + sourceExpression.toString(event, debug) + " as " +
-                    classInfo.toString(event, debug) + " into " + targetExpression.toString(event, debug);
-        } else {
-            return "decode " + sourceExpression.toString(event, debug) + " from " +
-                    classInfo.toString(event, debug) + " into " + targetExpression.toString(event, debug);
+    private void encode(Event event, Format<?> format) {
+        Object source = sourceExpression.getSingle(event);
+        if (isMap) {
+            Object converted = source instanceof Resource resource
+                    ? deserialize(resource)
+                    : source == null ? null : deserializeText(format, String.valueOf(source));
+            if (converted != null) {
+                change(targetVariable, converted, event);
+            }
+            return;
         }
+        String value = toText(source);
+        if (value == null) {
+            return;
+        }
+        change(targetVariable, Writable.format(format, value), event);
+    }
+
+    private void decode(Event event, Format<?> format) {
+        if (isMap) {
+            Object source = null;
+            String name = StringUtils.substring(targetVariable.getName().toString(event), 0, -1);
+            source = Variables.getVariable(name + "*", event, targetVariable.isLocal());
+            if (!(source instanceof Map<?, ?> map)) {
+                return;
+            }
+            convertLists(map);
+            Object target = targetExpression.getSingle(event);
+            if (target instanceof Writable writable) {
+                format.to(writable, map);
+            } else {
+                targetExpression.change(event, new Object[] {Writable.format(format, map)}, Changer.ChangeMode.SET);
+            }
+            return;
+        }
+        Object source = sourceExpression.getSingle(event);
+        String decoded;
+        if (source instanceof Readable readable) {
+            decoded = readFormatted(format, readable);
+        } else if (source != null) {
+            decoded = deserializeText(format, String.valueOf(source)) instanceof String string ? string : null;
+        } else {
+            return;
+        }
+        if (decoded == null) {
+            return;
+        }
+        Object target = targetExpression.getSingle(event);
+        if (target instanceof Writable writable) {
+            writable.write(decoded);
+        } else {
+            targetExpression.change(event, new Object[] {decoded}, Changer.ChangeMode.SET);
+        }
+    }
+
+    private static @Nullable String toText(@Nullable Object source) {
+        if (source instanceof Readable readable) {
+            return readable.readAll();
+        }
+        return source == null ? null : String.valueOf(source);
+    }
+
+    private static @Nullable String readFormatted(Format<?> format, Readable readable) {
+        Object value = format.from(readable);
+        return value instanceof String string ? string : null;
+    }
+
+    protected @Nullable Object deserialize(Resource resource) {
+        if (!(resource instanceof Readable readable)) {
+            return null;
+        }
+        return classInfo.getFormat().from(readable);
+    }
+
+    protected @Nullable Object deserializeText(Format<?> format, String source) {
+        Readable readable = Readable.simple(new ByteArrayInputStream(source.getBytes(format.charset())));
+        return format.from(readable);
     }
 
     protected void change(Variable<?> target, Object source, Event event) {
-        // Changes a variable value
         if (!(source instanceof Map<?, ?> map) || !target.isList()) {
             Object[] array;
             if (source instanceof Object[] objects) {
@@ -174,44 +211,7 @@ public class EffEncode extends Effect {
         }
     }
 
-    protected Object mapFormat(String source) {
-        // Converts a text source for a map formatter
-        Readable readable = Readable.simple(new ByteArrayInputStream(source.getBytes(StandardCharsets.UTF_8)));
-        return deserialize(readable);
-    }
-
-    protected Object mapFormatSingle(String source) {
-        // Converts a text source for a map formatter
-        Readable readable = Readable.simple(new ByteArrayInputStream(source.getBytes(StandardCharsets.UTF_8)));
-        return deserialize(readable);
-    }
-
-    protected Object deserialize(Resource resource) {
-        // Gets the formatted content of a resource
-        if (!(resource instanceof Readable readable)) {
-            return new HashMap<>();
-        }
-        Object[] things = classInfo.getFormat().from(readable);
-        if (things.length == 0) {
-            return new HashMap<>();
-        }
-        return things[0];
-    }
-
-    protected Object deserializeSingle(Resource resource) {
-        // Gets the single content of a resource
-        if (!(resource instanceof Readable readable)) {
-            return null;
-        }
-        Object[] things = classInfo.getFormat().from(readable);
-        if (things.length == 0) {
-            return null;
-        }
-        return things[0];
-    }
-
     protected void set(Event event, Variable<?> variable, Map<?, ?> map) {
-        // Sets a list variable to an indexed map
         set(event, variable, (Object) null);
         for (Map.Entry<?, ?> entry : map.entrySet()) {
             String key = String.valueOf(entry.getKey());
@@ -221,7 +221,6 @@ public class EffEncode extends Effect {
     }
 
     protected void set(Event event, Variable<?> variable, String key, Object value) {
-        // Sets an individual index of a variable to a value
         if (value instanceof Map<?, ?> map) {
             for (Map.Entry<?, ?> entry : map.entrySet()) {
                 String key2 = String.valueOf(entry.getKey());
@@ -250,7 +249,6 @@ public class EffEncode extends Effect {
 
     @SuppressWarnings({"unchecked", "RawUseOfParameterized"})
     public static void convertLists(Map<?, ?> map) {
-        // Checks whether entries in a map could be a list
         for (Map.Entry entry : map.entrySet()) {
             Object value = entry.getValue();
             if (!(value instanceof Map<?, ?> child)) {
@@ -265,7 +263,6 @@ public class EffEncode extends Effect {
     }
 
     private static List<?> convertToList(Map<?, ?> map) {
-        // Converts a map to an ordered list
         HashMap<Integer, Object> sorter = new HashMap<>(map.size());
         for (Map.Entry<?, ?> entry : map.entrySet()) {
             String key = String.valueOf(entry.getKey());
@@ -276,7 +273,6 @@ public class EffEncode extends Effect {
     }
 
     private static boolean couldBeList(Map<?, ?> map) {
-        // Checks whether a map could be a list
         for (Object object : map.keySet()) {
             if (object == null) {
                 return false;
@@ -289,6 +285,18 @@ public class EffEncode extends Effect {
             }
         }
         return true;
+    }
+
+    @Override
+    public @NotNull String toString(@Nullable Event event, boolean debug) {
+        if (isEncoding) {
+            return new SyntaxStringBuilder(event, debug)
+                    .append("encode", sourceExpression, "as", classInfo, "into", targetExpression)
+                    .toString();
+        }
+        return new SyntaxStringBuilder(event, debug)
+                .append("decode", sourceExpression, "from", classInfo, "into", targetExpression)
+                .toString();
     }
 
 }
