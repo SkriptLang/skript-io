@@ -1,8 +1,6 @@
 package org.skriptlang.skriptio.utility.web;
 
 import com.sun.net.httpserver.HttpServer;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 import org.skriptlang.skriptio.SkriptIO;
 
 import java.io.IOException;
@@ -15,7 +13,6 @@ public class WebServer {
 
     public static final int DEFAULT_PORT = 80,
         DEFAULT_BACKLOG = 0;
-    protected static final Map<Integer, WebServer> servers = new HashMap<>();
     protected final int port;
     private final Map<URI, PostHandler> handlers;
     private HttpServer server;
@@ -23,24 +20,6 @@ public class WebServer {
     public WebServer(int port) {
         this.port = port;
         handlers = new HashMap<>();
-    }
-
-    public static @Nullable WebServer get(int port) {
-        synchronized (servers) {
-            return servers.get(port);
-        }
-    }
-
-    public static @NotNull WebServer getOrCreate(int port) {
-        synchronized (servers) {
-            WebServer current = servers.get(port);
-            if (current != null) {
-                return current;
-            }
-            WebServer server = new WebServer(port);
-            servers.put(port, server);
-            return server;
-        }
     }
 
     public void prepareIfNecessary() {
@@ -76,7 +55,7 @@ public class WebServer {
             server.stop(0);
         }
         try {
-            server = com.sun.net.httpserver.HttpServer.create(new InetSocketAddress(port), DEFAULT_BACKLOG);
+            server = HttpServer.create(new InetSocketAddress(port), DEFAULT_BACKLOG);
             for (Map.Entry<URI, PostHandler> entry : handlers.entrySet()) {
                 server.createContext(entry.getKey().toString(), entry.getValue());
             }
@@ -93,9 +72,6 @@ public class WebServer {
             server = null;
         }
         handlers.clear();
-        synchronized (servers) {
-            servers.remove(port, this);
-        }
     }
 
 }

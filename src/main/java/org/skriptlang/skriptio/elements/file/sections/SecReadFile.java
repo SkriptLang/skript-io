@@ -58,7 +58,7 @@ public class SecReadFile extends SecAccessFile {
             return walk(event, false);
         }
         assert first != null;
-        FileController controller = FileController.getController(file, READ);
+        FileController controller = SkriptIO.runtime().files().open(file, READ);
         return walk(controller, event);
     }
 

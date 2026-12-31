@@ -127,7 +127,7 @@ public class SecOpenServer extends EffectSection {
         if (!validatePath(path)) {
             return walk(event, false);
         }
-        WebServer server = WebServer.getOrCreate(port);
+        WebServer server = SkriptIO.runtime().web().getOrCreateServer(port);
         server.registerHandler(path, createHandler(server, path));
         server.prepareIfNecessary();
         return walk(event, false);

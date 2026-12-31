@@ -11,7 +11,6 @@ import ch.njol.skript.lang.*;
 import ch.njol.skript.lang.util.SectionUtils;
 import ch.njol.skript.variables.Variables;
 import ch.njol.util.Kleenean;
-import org.bukkit.Bukkit;
 import org.bukkit.event.Event;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -74,7 +73,7 @@ public class SecRunOnIoThread extends EffectSection {
         if (!wait) {
             IoThreadEvent ioEvent = new IoThreadEvent();
             Variables.setLocalVariables(ioEvent, Variables.copyLocalVariables(event));
-            SkriptIO.submitIoTask(() -> {
+            SkriptIO.runtime().io().submit(() -> {
                 try {
                     TriggerItem.walk(trigger, ioEvent);
                 } catch (Throwable throwable) {
@@ -89,7 +88,7 @@ public class SecRunOnIoThread extends EffectSection {
         IoThreadEvent localsHolder = new IoThreadEvent();
         Variables.setLocalVariables(localsHolder, Variables.removeLocals(event));
         TriggerItem next = walk(event, false);
-        SkriptIO.submitIoTask(() -> {
+        SkriptIO.runtime().io().submit(() -> {
             IoThreadEvent ioEvent = new IoThreadEvent();
             Throwable failure = null;
             try {
@@ -101,7 +100,7 @@ public class SecRunOnIoThread extends EffectSection {
             }
             Object resultLocals = Variables.removeLocals(localsHolder);
             Throwable capturedFailure = failure;
-            Bukkit.getScheduler().runTask(SkriptIO.getInstance(), () -> {
+            SkriptIO.runtime().scheduler().runOnMainThread(() -> {
                 Delay.addDelayedEvent(event);
                 if (resultLocals != null) {
                     Variables.setLocalVariables(event, resultLocals);

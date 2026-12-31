@@ -6,32 +6,27 @@ import org.bukkit.plugin.PluginManager;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
 import org.skriptlang.skript.addon.SkriptAddon;
+import org.skriptlang.skriptio.runtime.SkriptIORuntime;
 
 import java.io.File;
 import java.io.IOError;
 import java.net.URI;
 import java.net.URISyntaxException;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 import java.util.logging.Level;
 
 public class SkriptIO extends JavaPlugin {
 
     private static SkriptIO instance;
+    private static SkriptIORuntime runtime;
     public static final Version MINIMUM_SUPPORTED_SK_VERSION = new Version(2, 17, 2);
     public static final URI ROOT = URI.create("/");
-    private static ExecutorService ioExecutor;
     private SkriptAddon addon;
 
-    public static @NotNull ExecutorService ioExecutor() {
-        if (ioExecutor == null) {
+    public static @NotNull SkriptIORuntime runtime() {
+        if (runtime == null) {
             throw new IllegalStateException("SkriptIO is not enabled");
         }
-        return ioExecutor;
-    }
-
-    public static void submitIoTask(Runnable task) {
-        ioExecutor().submit(task);
+        return runtime;
     }
 
     /**
@@ -104,9 +99,9 @@ public class SkriptIO extends JavaPlugin {
 
     @Override
     public void onDisable() {
-        if (ioExecutor != null) {
-            ioExecutor.shutdownNow();
-            ioExecutor = null;
+        if (runtime != null) {
+            runtime.close();
+            runtime = null;
         }
         addon = null;
         instance = null;
@@ -124,8 +119,7 @@ public class SkriptIO extends JavaPlugin {
             return;
         }
 
-        ioExecutor = Executors.newThreadPerTaskExecutor(Thread.ofVirtual().name("skript-io-", 0).factory());
-
+        runtime = new SkriptIORuntime();
         addon = Skript.instance().registerAddon(getClass(), getName());
         addon.loadModules(new SkriptIOModule());
     }

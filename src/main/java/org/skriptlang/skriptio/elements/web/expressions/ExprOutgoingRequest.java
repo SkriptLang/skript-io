@@ -14,6 +14,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.skriptlang.skript.registration.SyntaxInfo;
 import org.skriptlang.skript.registration.SyntaxRegistry;
+import org.skriptlang.skriptio.SkriptIO;
 import org.skriptlang.skriptio.elements.web.sections.SecOpenRequest;
 import org.skriptlang.skriptio.utility.web.OutgoingRequest;
 
@@ -43,7 +44,7 @@ public class ExprOutgoingRequest extends SimpleExpression<OutgoingRequest> {
 
     @Override
     protected OutgoingRequest @NotNull [] get(@NotNull Event event) {
-        OutgoingRequest request = SecOpenRequest.getCurrentRequest(event);
+        OutgoingRequest request = SkriptIO.runtime().web().currentRequest(event);
         if (request != null) {
             return new OutgoingRequest[] {request};
         }

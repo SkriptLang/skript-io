@@ -16,7 +16,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.skriptlang.skript.registration.SyntaxInfo;
 import org.skriptlang.skript.registration.SyntaxRegistry;
-import org.skriptlang.skriptio.elements.web.effects.EffAcceptResponse;
+import org.skriptlang.skriptio.SkriptIO;
 import org.skriptlang.skriptio.event.VisitWebsiteEvent;
 import org.skriptlang.skriptio.utility.web.Response;
 import org.skriptlang.skriptio.utility.web.Transaction;
@@ -72,7 +72,7 @@ public class ExprStatusCode extends SimpleExpression<Number> {
             return new Number[] {res.statusCode()};
         } else if (event instanceof VisitWebsiteEvent visit) {
             return new Number[] {visit.getStatusCode()};
-        } else if (EffAcceptResponse.getCurrentResponse(event) instanceof Response res) {
+        } else if (SkriptIO.runtime().web().currentResponse(event) instanceof Response res) {
             return new Number[] {res.statusCode()};
         } else {
             return new Number[0];

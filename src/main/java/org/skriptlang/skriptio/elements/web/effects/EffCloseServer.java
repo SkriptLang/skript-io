@@ -14,6 +14,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.skriptlang.skript.registration.SyntaxInfo;
 import org.skriptlang.skript.registration.SyntaxRegistry;
+import org.skriptlang.skriptio.SkriptIO;
 import org.skriptlang.skriptio.event.VisitWebsiteEvent;
 import org.skriptlang.skriptio.utility.web.WebServer;
 
@@ -100,12 +101,8 @@ public class EffCloseServer extends Effect {
             hasPort = false;
         }
 
-        WebServer server;
-        if (hasPort) {
-            server = WebServer.get(port);
-        } else {
-            server = WebServer.get(WebServer.DEFAULT_PORT);
-        }
+        int targetPort = hasPort ? port : WebServer.DEFAULT_PORT;
+        WebServer server = SkriptIO.runtime().web().getServer(targetPort);
 
         if (server == null) {
             return;
@@ -114,7 +111,7 @@ public class EffCloseServer extends Effect {
         if (hasPath) {
             server.closeHandler(uri);
         } else {
-            server.closeAll();
+            SkriptIO.runtime().web().closeServer(targetPort);
         }
 
     }

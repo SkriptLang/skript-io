@@ -17,7 +17,6 @@ import org.jetbrains.annotations.Nullable;
 import org.skriptlang.skript.registration.SyntaxInfo;
 import org.skriptlang.skript.registration.SyntaxRegistry;
 import org.skriptlang.skriptio.SkriptIO;
-import org.skriptlang.skriptio.elements.web.effects.EffAcceptResponse;
 import org.skriptlang.skriptio.utility.CloseTrigger;
 import org.skriptlang.skriptio.utility.web.OutgoingRequest;
 
@@ -26,7 +25,7 @@ import java.net.HttpURLConnection;
 import java.net.MalformedURLException;
 import java.net.URI;
 import java.net.URL;
-import java.util.*;
+import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 @Name("Send Web Request")
@@ -52,44 +51,7 @@ public class SecOpenRequest extends EffectSection {
                 "(open|send) ([a] web|[an] http) request [to] %path%"));
     }
 
-    private static final Map<Event, Stack<OutgoingRequest>> requestMap = Collections.synchronizedMap(new WeakHashMap<>());
-
     protected Expression<URI> pathExpression;
-
-    public static OutgoingRequest getCurrentRequest(Event event) {
-        if (event == null) {
-            return null;
-        }
-        synchronized (requestMap) {
-            Stack<OutgoingRequest> stack = requestMap.get(event);
-            return stack == null || stack.isEmpty() ? null : stack.peek();
-        }
-    }
-
-    private static void push(Event event, OutgoingRequest request) {
-        if (event == null || request == null) {
-            return;
-        }
-        synchronized (requestMap) {
-            requestMap.computeIfAbsent(event, ignored -> new Stack<>()).push(request);
-        }
-    }
-
-    private static void pop(Event event) {
-        if (event == null) {
-            return;
-        }
-        synchronized (requestMap) {
-            Stack<OutgoingRequest> stack = requestMap.get(event);
-            if (stack == null) {
-                return;
-            }
-            stack.pop();
-            if (stack.isEmpty()) {
-                requestMap.remove(event);
-            }
-        }
-    }
 
     @Override
     @SuppressWarnings("unchecked")
@@ -126,21 +88,21 @@ public class SecOpenRequest extends EffectSection {
             last.setNext(new CloseTrigger(request, walk(event, false)) {
                 @Override
                 protected boolean run(Event e) {
-                    EffAcceptResponse.pop(e);
-                    pop(event);
+                    SkriptIO.runtime().web().popResponse(e);
+                    SkriptIO.runtime().web().popRequest(event);
                     return super.run(e);
                 }
             });
-            push(event, request);
+            SkriptIO.runtime().web().pushRequest(event, request);
             TriggerItem.walk(first, event); // execute the section now
             return null; // the pop is done in our close trigger
         } else {
             try {
-                push(event, request);
+                SkriptIO.runtime().web().pushRequest(event, request);
                 TriggerItem.walk(first, event); // execute the section now
             } finally {
-                EffAcceptResponse.pop(event);
-                pop(event);
+                SkriptIO.runtime().web().popResponse(event);
+                SkriptIO.runtime().web().popRequest(event);
                 request.close();
             }
             return walk(event, false);

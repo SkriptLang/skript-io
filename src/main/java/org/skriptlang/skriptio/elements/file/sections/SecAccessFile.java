@@ -52,7 +52,7 @@ public abstract class SecAccessFile extends EffectSection {
                 close(controller);
                 return walk(event, false);
             }
-            FileController.push(event, controller);
+            SkriptIO.runtime().files().push(event, controller);
             Delay.addDelayedEvent(event);
             Object variables = Variables.removeLocals(event);
             TriggerItem next = walk(event, false);
@@ -62,7 +62,7 @@ public abstract class SecAccessFile extends EffectSection {
             last.setNext(new CloseTrigger(controller, next) {
                 @Override
                 protected boolean run(Event e) {
-                    FileController.pop(event);
+                    SkriptIO.runtime().files().pop(event);
                     return super.run(e);
                 }
             });
@@ -72,13 +72,13 @@ public abstract class SecAccessFile extends EffectSection {
             if (last != null) {
                 last.setNext(null);
             }
-            FileController.push(event, controller);
+            SkriptIO.runtime().files().push(event, controller);
             try {
                 TriggerItem.walk(first, event);
             } catch (Exception ex) {
                 SkriptIO.error(ex);
             } finally {
-                FileController.pop(event);
+                SkriptIO.runtime().files().pop(event);
                 close(controller);
             }
         }

@@ -16,6 +16,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.skriptlang.skript.registration.SyntaxInfo;
 import org.skriptlang.skript.registration.SyntaxRegistry;
+import org.skriptlang.skriptio.SkriptIO;
 import org.skriptlang.skriptio.elements.file.sections.SecAccessFile;
 import org.skriptlang.skriptio.utility.file.FileController;
 
@@ -48,7 +49,7 @@ public class ExprCurrentFile extends SimpleExpression<FileController> {
 
     @Override
     protected FileController @NotNull [] get(@NotNull Event event) {
-        FileController controller = FileController.currentSection(event);
+        FileController controller = SkriptIO.runtime().files().current(event);
         if (controller == null) {
             return new FileController[0];
         }
@@ -66,7 +67,7 @@ public class ExprCurrentFile extends SimpleExpression<FileController> {
 
     @Override
     public void change(@NotNull Event event, Object @Nullable [] delta, Changer.@NotNull ChangeMode mode) {
-        FileController controller = FileController.currentSection(event);
+        FileController controller = SkriptIO.runtime().files().current(event);
         if (controller == null) {
             return;
         }

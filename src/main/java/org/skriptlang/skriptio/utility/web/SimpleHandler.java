@@ -12,11 +12,7 @@ public record SimpleHandler(WebServer server, URI path, Trigger trigger) impleme
 
     @Override
     public void handle(HttpExchange exchange) {
-        if (Bukkit.isPrimaryThread()) {
-            handleMainThread(exchange);
-            return;
-        }
-        Bukkit.getScheduler().runTask(SkriptIO.getInstance(), () -> handleMainThread(exchange));
+        SkriptIO.runtime().scheduler().runOnMainThread(() -> handleMainThread(exchange));
     }
 
     private void handleMainThread(HttpExchange exchange) {

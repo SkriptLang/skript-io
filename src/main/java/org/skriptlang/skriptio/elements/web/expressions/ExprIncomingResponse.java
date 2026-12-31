@@ -17,6 +17,7 @@ import org.skriptlang.skript.registration.SyntaxInfo;
 import org.skriptlang.skript.registration.SyntaxRegistry;
 import org.skriptlang.skriptio.elements.web.effects.EffAcceptResponse;
 import org.skriptlang.skriptio.elements.web.sections.SecOpenRequest;
+import org.skriptlang.skriptio.SkriptIO;
 import org.skriptlang.skriptio.utility.web.IncomingResponse;
 
 @Name("Incoming Response")
@@ -53,7 +54,7 @@ public class ExprIncomingResponse extends SimpleExpression<IncomingResponse> {
 
     @Override
     protected IncomingResponse @NotNull [] get(@NotNull Event event) {
-        if (EffAcceptResponse.getCurrentResponse(event) instanceof IncomingResponse readable) {
+        if (SkriptIO.runtime().web().currentResponse(event) instanceof IncomingResponse readable) {
             return new IncomingResponse[] {readable};
         }
         return new IncomingResponse[0];

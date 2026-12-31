@@ -13,16 +13,10 @@ import org.jetbrains.annotations.NotNull;
 import org.skriptlang.skript.registration.SyntaxInfo;
 import org.skriptlang.skript.registration.SyntaxRegistry;
 import org.skriptlang.skriptio.SkriptIO;
-import org.skriptlang.skriptio.elements.web.sections.SecOpenRequest;
-import org.skriptlang.skriptio.utility.Readable;
 import org.skriptlang.skriptio.utility.web.IncomingResponse;
 import org.skriptlang.skriptio.utility.web.OutgoingRequest;
 
 import java.io.IOException;
-import java.util.Collections;
-import java.util.Map;
-import java.util.Stack;
-import java.util.WeakHashMap;
 
 @Name("Expect Response")
 @Description("""
@@ -54,8 +48,6 @@ public class EffAcceptResponse extends Effect {
                 "wait for [the|a] response"));
     }
 
-    private static final Map<Event, Stack<IncomingResponse>> responseMap = Collections.synchronizedMap(new WeakHashMap<>());
-
     @Override
     public boolean init(Expression<?>[] expressions, int matchedPattern, Kleenean delayed,
                         SkriptParser.ParseResult result) {
@@ -64,7 +56,7 @@ public class EffAcceptResponse extends Effect {
 
     @Override
     protected void execute(@NotNull Event event) {
-        OutgoingRequest request = SecOpenRequest.getCurrentRequest(event);
+        OutgoingRequest request = SkriptIO.runtime().web().currentRequest(event);
         if (request == null) {
             return;
         }
@@ -74,49 +66,12 @@ public class EffAcceptResponse extends Effect {
             SkriptIO.error(ex);
             return;
         }
-        push(event, new IncomingResponse(request.exchange()));
+        SkriptIO.runtime().web().pushResponse(event, new IncomingResponse(request.exchange()));
     }
 
     @Override
     public @NotNull String toString(Event event, boolean debug) {
         return "accept the response";
-    }
-
-    public static Readable getCurrentResponse(Event event) {
-        if (event == null) {
-            return null;
-        }
-        synchronized (responseMap) {
-            Stack<IncomingResponse> stack = responseMap.get(event);
-            return stack == null || stack.isEmpty() ? null : stack.peek();
-        }
-    }
-
-    private static void push(Event event, IncomingResponse request) {
-        if (event == null || request == null) {
-            return;
-        }
-        synchronized (responseMap) {
-            responseMap.computeIfAbsent(event, ignored -> new Stack<>()).push(request);
-        }
-    }
-
-    public static void pop(Event event) {
-        if (event == null) {
-            return;
-        }
-        IncomingResponse response;
-        synchronized (responseMap) {
-            Stack<IncomingResponse> stack = responseMap.get(event);
-            if (stack == null || stack.isEmpty()) {
-                return;
-            }
-            response = stack.pop();
-            if (stack.isEmpty()) {
-                responseMap.remove(event);
-            }
-        }
-        response.close();
     }
 
 }

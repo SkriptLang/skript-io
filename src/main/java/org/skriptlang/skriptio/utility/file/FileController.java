@@ -1,6 +1,5 @@
 package org.skriptlang.skriptio.utility.file;
 
-import org.bukkit.event.Event;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.skriptlang.skriptio.SkriptIO;
@@ -13,71 +12,28 @@ import java.io.*;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
-import java.util.*;
+import java.util.Objects;
+import java.util.function.Consumer;
 
 public class FileController implements Closeable, Resource, Readable, Writable {
 
     public static final int READ = 0x0001, WRITE = 0x0010;
 
-    private static final Map<File, FileController> handlers = new HashMap<>();
-    private static final Map<Event, Stack<FileController>> current = Collections.synchronizedMap(new WeakHashMap<>());
-
     protected final File file;
     protected volatile boolean open;
+    private final Consumer<FileController> onClose;
     private FileOutputStream output;
     private FileInputStream input;
     private boolean appending, closed;
 
-    FileController(File file) {
+    public FileController(File file, Consumer<FileController> onClose) {
         this.file = file;
+        this.onClose = onClose;
         open = true;
     }
 
-    public static @Nullable FileController currentSection(Event event) {
-        synchronized (current) {
-            Stack<FileController> stack = current.get(event);
-            return stack == null ? null : stack.peek();
-        }
-    }
-
-    public static void push(Event event, @NotNull FileController controller) {
-        synchronized (current) {
-            current.computeIfAbsent(event, ignored -> new Stack<>()).push(controller);
-        }
-    }
-
-    public static void pop(Event event) {
-        synchronized (current) {
-            Stack<FileController> stack = current.get(event);
-            if (stack == null) {
-                return;
-            }
-            stack.pop();
-            if (stack.isEmpty()) {
-                current.remove(event);
-            }
-        }
-    }
-
-    public static FileController getController(@NotNull File file, int mode) {
-        synchronized (handlers) {
-            FileController existing = handlers.get(file);
-            if (existing != null && existing.open) {
-                return existing;
-            }
-            FileController controller = new FileController(file);
-            handlers.put(file, controller);
-            return controller;
-        }
-    }
-
-    protected static void close(FileController controller) {
-        if (controller == null) {
-            return;
-        }
-        synchronized (handlers) {
-            handlers.remove(controller.file, controller);
-        }
+    public boolean isOpen() {
+        return open;
     }
 
     public static long sizeOf(File file) {
@@ -117,7 +73,7 @@ public class FileController implements Closeable, Resource, Readable, Writable {
             }
         } finally {
             open = false;
-            FileController.close(this);
+            onClose.accept(this);
         }
     }
 
