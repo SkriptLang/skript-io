@@ -22,7 +22,6 @@ public final class CommonModule extends HierarchicalAddonModule {
     @Override
     protected void initSelf(SkriptAddon addon) {
         types.registerTypes();
-        types.registerFileFormats();
         types.registerComparators();
         types.registerConverters();
         types.registerPathArithmetic();

@@ -14,7 +14,7 @@ import java.util.Map;
 public class WebServer {
 
     public static final int DEFAULT_PORT = 80,
-        DEFAULT_BACKLOG = 0, MAX_DATA_LENGTH = 64_000_000;
+        DEFAULT_BACKLOG = 0;
     protected static final Map<Integer, WebServer> servers = new HashMap<>();
     protected final int port;
     private final Map<URI, PostHandler> handlers;

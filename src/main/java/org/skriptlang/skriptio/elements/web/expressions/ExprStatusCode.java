@@ -17,7 +17,6 @@ import org.jetbrains.annotations.Nullable;
 import org.skriptlang.skript.registration.SyntaxInfo;
 import org.skriptlang.skript.registration.SyntaxRegistry;
 import org.skriptlang.skriptio.elements.web.effects.EffAcceptResponse;
-import org.skriptlang.skriptio.elements.web.sections.SecAcceptResponse;
 import org.skriptlang.skriptio.event.VisitWebsiteEvent;
 import org.skriptlang.skriptio.utility.web.Response;
 import org.skriptlang.skriptio.utility.web.Transaction;
@@ -55,7 +54,7 @@ public class ExprStatusCode extends SimpleExpression<Number> {
     @SuppressWarnings("unchecked")
     public boolean init(Expression<?> @NotNull [] expressions, int matchedPattern, @NotNull Kleenean isDelayed,
                         @NotNull ParseResult result) {
-        if (getParser().isCurrentEvent(VisitWebsiteEvent.class) || getParser().isCurrentSection(SecAcceptResponse.class)) {
+        if (getParser().isCurrentEvent(VisitWebsiteEvent.class)) {
             return true;
         }
         if (matchedPattern == 0) {

@@ -222,10 +222,6 @@ public class Types {
                 .since("1.0.0"));
     }
 
-    public void registerFileFormats() { // TODO - i dont know :(
-
-    }
-
     public void registerComparators() {
         Comparators.registerComparator(FileController.class, FileController.class, (first, second) ->
                 Relation.get(first.equals(second)));
