@@ -1,0 +1,41 @@
+test "format json round trip":
+    set {_data::hello} to "there"
+    set {_data::number} to 3
+    decode {_data::*} from json to {_encoded}
+    assert unsafely {_encoded} contains "hello" with "json output was '%{_encoded}%'"
+    encode {_encoded} as json to {_decoded::*}
+    assert unsafely {_decoded::hello} is "there" with "decoded hello was '%{_decoded::hello}%'"
+    assert unsafely {_decoded::number} is 3 with "decoded number was '%{_decoded::number}%'"
+
+test "format yaml round trip":
+    set {_data::hello} to "there"
+    set {_data::number} to 3
+    decode {_data::*} from yaml to {_encoded}
+    assert unsafely {_encoded} contains "hello: there" with "yaml output was '%{_encoded}%'"
+    encode {_encoded} as yaml to {_decoded::*}
+    assert unsafely {_decoded::hello} is "there" with "decoded hello was '%{_decoded::hello}%'"
+    assert unsafely {_decoded::number} is 3 with "decoded number was '%{_decoded::number}%'"
+
+test "format html round trip":
+    encode "hello & <world>" as html escaped to {_html}
+    assert unsafely {_html} contains "&amp;" with "html output was '%{_html}%'"
+    assert unsafely {_html} contains "&lt;" with "html output was '%{_html}%'"
+    decode {_html} from html escaped to {_decoded}
+    assert unsafely {_decoded} is "hello & <world>" with "html decoded text was '%{_decoded}%'"
+
+test "format base64 round trip":
+    encode "hello world" as base64 encoded to {_base64}
+    decode {_base64} from base64 encoded to {_decoded}
+    assert unsafely {_decoded} is "hello world" with "base64 decoded text was '%{_decoded}%'"
+
+test "format url round trip":
+    encode "hello world & more" as url escaped to {_url}
+    assert unsafely {_url} contains "hello" with "url output was '%{_url}%'"
+    assert unsafely {_url} contains "more" with "url output was '%{_url}%'"
+    decode {_url} from url escaped to {_decoded}
+    assert unsafely {_decoded} is "hello world & more" with "url decoded text was '%{_decoded}%'"
+
+test "format gzip round trip":
+    encode "hello gzip" as gzip to {_gzip}
+    decode {_gzip} from gzip to {_decoded}
+    assert unsafely {_decoded} is "hello gzip" with "gzip decoded text was '%{_decoded}%'"

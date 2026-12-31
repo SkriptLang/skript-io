@@ -21,10 +21,11 @@ import java.io.IOException;
 import java.net.URI;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Comparator;
 import java.util.stream.Stream;
 
 @Name("Files in Directory")
-@Description("Returns a list of (file/folder) paths in the given directory.")
+@Description("Returns a sorted list of files, folders, or entries in the given directory.")
 @Examples({
     """
         loop the files in ./test/:
@@ -39,11 +40,14 @@ public class ExprFilesInDirectory extends SimpleExpression<URI> {
                 .priority(SyntaxInfo.SIMPLE)
                 .addPatterns(
                         "[the] [recursive:recursive] files in [(directory|folder)] %path%",
+                        "[the] [recursive:recursive] folders in [(directory|folder)] %path%",
+                        "[the] [recursive:recursive] directories in [(directory|folder)] %path%",
                         "[the] [recursive:recursive] contents of [(directory|folder)] %path%")
                 .build());
     }
 
     private boolean isRecursive;
+    private int mode;
     private Expression<URI> pathExpression;
 
     @Override
@@ -51,6 +55,7 @@ public class ExprFilesInDirectory extends SimpleExpression<URI> {
     public boolean init(Expression<?>[] expressions, int matchedPattern, @NotNull Kleenean isDelayed,
                         @NotNull ParseResult result) {
         isRecursive = result.hasTag("recursive");
+        mode = matchedPattern;
         pathExpression = (Expression<URI>) expressions[0];
         return true;
     }
@@ -77,9 +82,16 @@ public class ExprFilesInDirectory extends SimpleExpression<URI> {
         int maxDepth = isRecursive ? Integer.MAX_VALUE : 1;
 
         try (Stream<Path> files = Files.walk(file.toPath(), maxDepth)) {
-            return (URI[]) files.map(Path::toUri)
-                    .skip(1) // the first one is always expr-1
-                    .toArray();
+            return files
+                    .skip(1)
+                    .filter(path -> switch (mode) {
+                        case 0 -> Files.isRegularFile(path);
+                        case 1, 2 -> Files.isDirectory(path);
+                        default -> true;
+                    })
+                    .sorted(Comparator.comparing(Path::toString))
+                    .map(Path::toUri)
+                    .toArray(URI[]::new);
         } catch (IOException e) {
             SkriptIO.error(e);
         }
@@ -89,9 +101,14 @@ public class ExprFilesInDirectory extends SimpleExpression<URI> {
 
     @Override
     public @NotNull String toString(@Nullable Event event, boolean debug) {
+        String noun = switch (mode) {
+            case 0 -> "files";
+            case 1, 2 -> "folders";
+            default -> "contents";
+        };
         return new SyntaxStringBuilder(event, debug)
                 .appendIf(isRecursive, "recursive")
-                .append("files in directory", pathExpression)
+                .append(noun, "in directory", pathExpression)
                 .toString();
     }
 

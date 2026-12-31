@@ -2,13 +2,12 @@ package org.skriptlang.skriptio.utility.web;
 
 import ch.njol.skript.lang.Trigger;
 import com.sun.net.httpserver.HttpExchange;
-import org.bukkit.Bukkit;
 import org.skriptlang.skriptio.SkriptIO;
 import org.skriptlang.skriptio.event.VisitWebsiteEvent;
 
 import java.net.URI;
 
-public record SimpleHandler(WebServer server, URI path, Trigger trigger, boolean delayed) implements PostHandler {
+public record SimpleHandler(WebServer server, URI path, Trigger trigger, boolean delayed, WebsiteSettings settings) implements PostHandler {
 
     @Override
     public void handle(HttpExchange exchange) {
@@ -21,13 +20,9 @@ public record SimpleHandler(WebServer server, URI path, Trigger trigger, boolean
     }
 
     private void handleMainThread(HttpExchange exchange) {
-        VisitWebsiteEvent event = new VisitWebsiteEvent(server, exchange, path);
+        VisitWebsiteEvent event = new VisitWebsiteEvent(server, exchange, path, settings.maxRequestBodySize());
         boolean completed = false;
         try {
-            Bukkit.getPluginManager().callEvent(event);
-            if (event.isCancelled()) {
-                return;
-            }
             completed = trigger.execute(event);
         } catch (Throwable throwable) {
             SkriptIO.error(throwable);

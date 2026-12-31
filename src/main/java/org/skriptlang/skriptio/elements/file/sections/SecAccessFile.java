@@ -36,7 +36,7 @@ public abstract class SecAccessFile extends EffectSection {
             getParser().setHasDelayBefore(Kleenean.FALSE);
             loadOptionalCode(sectionNode);
             isDelayed = getParser().getHasDelayBefore();
-            async = isDelayed.isTrue();
+            async = !isDelayed.isFalse();
             getParser().setHasDelayBefore(Kleenean.TRUE);
         }
         return true;

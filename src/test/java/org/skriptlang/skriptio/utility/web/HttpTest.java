@@ -1,7 +1,7 @@
 package org.skriptlang.skriptio.utility.web;
 
 import com.sun.net.httpserver.HttpServer;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 import org.skriptlang.skriptio.event.VisitWebsiteEvent;
 
 import java.io.ByteArrayInputStream;
@@ -17,10 +17,10 @@ import java.nio.charset.StandardCharsets;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class HttpTest {
 
@@ -29,12 +29,14 @@ public class HttpTest {
         AtomicReference<String> method = new AtomicReference<>();
         AtomicReference<String> body = new AtomicReference<>();
         AtomicReference<String> header = new AtomicReference<>();
+        AtomicReference<String> removedHeader = new AtomicReference<>();
 
         HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
         server.createContext("/echo", exchange -> {
             method.set(exchange.getRequestMethod());
             body.set(new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8));
             header.set(exchange.getRequestHeaders().getFirst("X-Test"));
+            removedHeader.set(exchange.getRequestHeaders().getFirst("X-Remove"));
             byte[] response = ("echo:" + body.get()).getBytes(StandardCharsets.UTF_8);
             exchange.getResponseHeaders().set("Content-Type", "text/plain");
             exchange.getResponseHeaders().set("X-Response", "ok");
@@ -50,6 +52,8 @@ public class HttpTest {
             request.setMethod("POST");
             request.setContentType("text/plain");
             request.setHeader("X-Test", "abc");
+            request.setHeader("X-Remove", "gone");
+            request.removeHeader("X-Remove");
             request.write("hello");
 
             try (IncomingResponse response = request.send(HttpClient.newHttpClient())) {
@@ -63,6 +67,7 @@ public class HttpTest {
             assertEquals("POST", method.get());
             assertEquals("hello", body.get());
             assertEquals("abc", header.get());
+            assertNull(removedHeader.get());
         } finally {
             server.stop(0);
         }
@@ -75,13 +80,15 @@ public class HttpTest {
         AtomicReference<String> path = new AtomicReference<>();
         AtomicReference<String> header = new AtomicReference<>();
         AtomicReference<String> contentType = new AtomicReference<>();
+        AtomicReference<String> query = new AtomicReference<>();
 
         server.registerHandler(URI.create("/echo/"), exchange -> {
-            IncomingRequest request = new IncomingRequest(exchange);
+            IncomingRequest request = new IncomingRequest(exchange, 1024);
             method.set(request.getMethod());
             path.set(request.getPath().toString());
             header.set(request.getHeader("X-Request"));
             contentType.set(request.getContentType());
+            query.set(request.getQueryParameter("q"));
             String body = request.readAll();
 
             VisitWebsiteEvent event = new VisitWebsiteEvent(server, exchange, URI.create("/echo/"));
@@ -109,9 +116,10 @@ public class HttpTest {
             assertEquals("ok", response.headers().firstValue("X-Response").orElse(null));
             assertEquals("echo:hello", response.body());
             assertEquals("POST", method.get());
-            assertEquals("/echo/test?q=1", path.get());
+            assertEquals("/echo/test", path.get());
             assertEquals("abc", header.get());
             assertEquals("text/plain", contentType.get());
+            assertEquals("1", query.get());
         } finally {
             server.closeAll();
         }

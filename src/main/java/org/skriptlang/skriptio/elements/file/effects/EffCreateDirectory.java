@@ -53,8 +53,9 @@ public class EffCreateDirectory extends Effect {
         if (file.exists() || file.isFile()) {
             return;
         }
-        boolean result = file.mkdirs();
-        assert result : "Directories were not made for '" + file + "'";
+        if (!file.mkdirs() && !file.isDirectory()) {
+            SkriptIO.error("Directory '" + file + "' could not be created.");
+        }
     }
 
     @Override

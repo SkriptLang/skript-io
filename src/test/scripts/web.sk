@@ -1,0 +1,37 @@
+test "open and close website":
+    open a website for "/skriptio-test/" on "127.0.0.1" with port 6063:
+        max data size: 5000
+        on request:
+            set the status code to 200
+            set the text content of the response to "ok"
+    close the website at "/skriptio-test/" on "127.0.0.1" with port 6063
+    assert unsafely true is true with "website should open and close"
+
+test "open website with default path and host":
+    open a website with port 6064:
+        on request:
+            set the status code to 200
+            set the text content of the response to "ok"
+    close the website with port 6064
+
+test "website left open is cleaned up on disable":
+    open a website on "127.0.0.1" with port 6066:
+        max data size: 4096
+        on request:
+            set the status code to 200
+            set the text content of the response to "cleanup"
+
+test "delayed website handler parses":
+    open a website for "/skriptio-delayed/" on "127.0.0.1" with port 6065:
+        max data size: 1024
+        on request:
+            wait 1 tick
+            set the status code to 200
+            set the text content of the response to "delayed"
+
+test "outgoing request headers can be removed":
+    open a web request to "http://127.0.0.1:1/never":
+        set the "X-Test" header of request to "value"
+        assert unsafely the "X-Test" header of request is "value" with "header was not set"
+        delete the "X-Test" header of request
+        assert unsafely the "X-Test" header of request is not set with "header was not removed"

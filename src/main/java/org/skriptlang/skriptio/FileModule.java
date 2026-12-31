@@ -4,6 +4,7 @@ import org.skriptlang.skript.addon.AddonModule;
 import org.skriptlang.skript.addon.HierarchicalAddonModule;
 import org.skriptlang.skript.addon.SkriptAddon;
 import org.skriptlang.skriptio.elements.file.conditions.CondFileExists;
+import org.skriptlang.skriptio.elements.file.effects.EffCopyFile;
 import org.skriptlang.skriptio.elements.file.effects.EffCreateDirectory;
 import org.skriptlang.skriptio.elements.file.effects.EffDeleteFile;
 import org.skriptlang.skriptio.elements.file.effects.EffMoveFile;
@@ -23,6 +24,7 @@ public final class FileModule extends HierarchicalAddonModule {
     protected void loadSelf(SkriptAddon addon) {
         register(addon,
                 CondFileExists::register,
+                EffCopyFile::register,
                 EffCreateDirectory::register,
                 EffDeleteFile::register,
                 EffMoveFile::register,

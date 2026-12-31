@@ -57,6 +57,25 @@ public record OutgoingResponse(VisitWebsiteEvent event, HttpExchange exchange)
     }
 
     @Override
+    public void removeHeader(String header) {
+        if (header == null || header.isBlank()) {
+            return;
+        }
+        if (event.isHeadersSent()) {
+            SkriptIO.error("Cannot change headers after the response has started.");
+            return;
+        }
+        exchange.getResponseHeaders().remove(header);
+    }
+
+    @Override
+    public void clear() {
+        if (event.isHeadersSent()) {
+            SkriptIO.error("Cannot clear a response that has already started.");
+        }
+    }
+
+    @Override
     public void close() {
         event.closeResponse();
     }

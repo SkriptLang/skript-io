@@ -8,6 +8,7 @@ import org.jetbrains.annotations.NotNull;
 import org.skriptlang.skriptio.SkriptIO;
 import org.skriptlang.skriptio.utility.web.IncomingRequest;
 import org.skriptlang.skriptio.utility.web.WebServer;
+import org.skriptlang.skriptio.utility.web.WebsiteSettings;
 
 import java.io.IOException;
 import java.io.OutputStream;
@@ -19,16 +20,22 @@ public class VisitWebsiteEvent extends Event implements Cancellable {
     private final WebServer server;
     private final HttpExchange exchange;
     private final URI root;
+    private final long maxRequestBodySize;
     private IncomingRequest request;
     private boolean cancelled;
     private int statusCode = -1;
     private boolean headersSent;
 
     public VisitWebsiteEvent(WebServer server, HttpExchange exchange, URI root) {
+        this(server, exchange, root, WebsiteSettings.DEFAULT_MAX_REQUEST_BODY);
+    }
+
+    public VisitWebsiteEvent(WebServer server, HttpExchange exchange, URI root, long maxRequestBodySize) {
         super(true);
         this.server = server;
         this.exchange = exchange;
         this.root = root;
+        this.maxRequestBodySize = maxRequestBodySize;
     }
 
     public static HandlerList getHandlerList() {
@@ -54,7 +61,7 @@ public class VisitWebsiteEvent extends Event implements Cancellable {
 
     public IncomingRequest getRequest() {
         if (request == null) {
-            request = new IncomingRequest(exchange);
+            request = new IncomingRequest(exchange, maxRequestBodySize);
         }
         return request;
     }

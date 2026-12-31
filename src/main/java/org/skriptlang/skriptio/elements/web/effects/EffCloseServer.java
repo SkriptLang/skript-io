@@ -17,13 +17,15 @@ import org.skriptlang.skript.registration.SyntaxInfo;
 import org.skriptlang.skript.registration.SyntaxRegistry;
 import org.skriptlang.skriptio.SkriptIO;
 import org.skriptlang.skriptio.event.VisitWebsiteEvent;
+import org.skriptlang.skriptio.runtime.WebService;
 import org.skriptlang.skriptio.utility.web.WebServer;
 
+import java.net.InetSocketAddress;
 import java.net.URI;
 
 @Name("Close Website")
 @Description("""
-    Closes the website at a given path and/or port, or the current website.
+    Closes the website at a given path, address, and/or port, or the current website.
     The website will stop accepting connections.
     
     Any currently-open tasks may continue to run in the background.
@@ -34,20 +36,22 @@ import java.net.URI;
     """)
 @Example("""
     open a website for /landing/:
-        transfer ./site/welcome.html to the response
-        close the current website
+        on request:
+            transfer ./site/welcome.html to the response
+            close the current website
     """)
 @Since("1.0.0")
 public class EffCloseServer extends Effect {
 
     public static void register(SyntaxRegistry registry) {
         registry.register(SyntaxRegistry.EFFECT, SyntaxInfo.simple(EffCloseServer.class, EffCloseServer::new,
-                "close [the] (web[ ]|http )server [at %-path%] [(on|with) port %-number%]",
-                "close [the] web[ ]site [at %-path%] [(on|with) port %-number%]",
-                "close [the] [current] web[ ](site|server)"));
+                "close [the] current web[ ](site|server)",
+                "close [the] (web[ ]|http )server [at %-path%] [on %-string%] [(on|with) port %-number%]",
+                "close [the] web[ ]site [at %-path%] [on %-string%] [(on|with) port %-number%]"));
     }
 
     protected @Nullable Expression<URI> pathExpression;
+    protected @Nullable Expression<String> hostExpression;
     protected @Nullable Expression<Number> portExpression;
     protected boolean current;
 
@@ -55,7 +59,7 @@ public class EffCloseServer extends Effect {
     @SuppressWarnings("unchecked")
     public boolean init(Expression<?> @NotNull [] expressions, int matchedPattern, @NotNull Kleenean kleenean,
                         @NotNull ParseResult result) {
-        if (matchedPattern == 2) {
+        if (matchedPattern == 0) {
             if (!getParser().isCurrentEvent(VisitWebsiteEvent.class)) {
                 Skript.error("You can't use '" + result.expr + "' outside a website section.");
                 return false;
@@ -63,58 +67,59 @@ public class EffCloseServer extends Effect {
             current = true;
         } else {
             pathExpression = (Expression<URI>) expressions[0];
-            portExpression = (Expression<Number>) expressions[1];
+            hostExpression = (Expression<String>) expressions[1];
+            portExpression = (Expression<Number>) expressions[2];
         }
         return true;
     }
 
     @Override
     protected void execute(@NotNull Event event) {
-        if (current && event instanceof VisitWebsiteEvent visit) {
-            visit.getServer().closeHandler(visit.getHandlerRoot());
-        }
-        boolean hasPath, hasPort;
-        URI uri = null;
-        int port = 0;
-
-        path:
-        if (pathExpression != null) {
-            uri = pathExpression.getSingle(event);
-            if (uri == null) {
-                hasPath = false;
-                break path;
+        if (current) {
+            if (event instanceof VisitWebsiteEvent visit) {
+                visit.getServer().closeHandler(visit.getHandlerRoot());
             }
-            hasPath = true;
-        } else {
-            hasPath = false;
+            return;
         }
 
-        port:
+        URI uri = pathExpression == null ? null : pathExpression.getSingle(event);
+        boolean hasPath = uri != null;
+        String host = hostExpression == null ? null : hostExpression.getSingle(event);
+        boolean hasHost = host != null && !host.isBlank();
+
+        int targetPort = WebServer.DEFAULT_PORT;
         if (portExpression != null) {
             Number number = portExpression.getSingle(event);
-            if (number == null) {
-                hasPort = false;
-                break port;
+            if (number != null) {
+                targetPort = number.intValue();
             }
-            hasPort = true;
-            port = number.intValue();
-        } else {
-            hasPort = false;
         }
 
-        int targetPort = hasPort ? port : WebServer.DEFAULT_PORT;
-        WebServer server = SkriptIO.runtime().web().getServer(targetPort);
-
-        if (server == null) {
+        WebService web = SkriptIO.runtime().web();
+        if (hasHost) {
+            InetSocketAddress address = WebService.resolveAddress(host, targetPort);
+            if (address == null) {
+                SkriptIO.error("Invalid webserver address provided: " + host);
+                return;
+            }
+            if (hasPath) {
+                WebServer server = web.getServer(address);
+                if (server != null) {
+                    server.closeHandler(uri);
+                }
+            } else {
+                web.closeServer(address);
+            }
             return;
         }
 
         if (hasPath) {
-            server.closeHandler(uri);
+            for (WebServer server : web.getServers(targetPort)) {
+                server.closeHandler(uri);
+            }
         } else {
-            SkriptIO.runtime().web().closeServer(targetPort);
+            web.closeServers(targetPort);
         }
-
     }
 
     @Override
@@ -125,6 +130,7 @@ public class EffCloseServer extends Effect {
         return new SyntaxStringBuilder(event, debug)
                 .append("close the website")
                 .appendIf(pathExpression != null, "at", pathExpression)
+                .appendIf(hostExpression != null, "on", hostExpression)
                 .appendIf(portExpression != null, "with port", portExpression)
                 .toString();
     }

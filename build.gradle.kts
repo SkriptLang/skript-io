@@ -20,7 +20,9 @@ dependencies {
 
     testImplementation("io.papermc.paper:paper-api:1.21.5-R0.1-SNAPSHOT")
     testImplementation("com.github.SkriptLang:Skript:2.17.2")
-    testImplementation("junit:junit:4.13.2")
+    testImplementation(platform("org.junit:junit-bom:5.11.4"))
+    testImplementation("org.junit.jupiter:junit-jupiter")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
 java {
@@ -32,6 +34,12 @@ tasks {
         options.encoding = "UTF-8"
     }
 
+    processResources {
+        filesMatching("plugin.yml") {
+            expand("version" to project.version)
+        }
+    }
+
     jar {
         archiveFileName.set("skript.io.jar")
         duplicatesStrategy = DuplicatesStrategy.EXCLUDE
@@ -40,7 +48,7 @@ tasks {
     }
 
     test {
-        useJUnit()
+        useJUnitPlatform()
     }
 
     runServer {

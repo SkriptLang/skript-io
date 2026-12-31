@@ -94,6 +94,18 @@ public final class OutgoingRequest implements Writable, MutableRequest, Closeabl
     }
 
     @Override
+    public void removeHeader(String header) {
+        if (complete) {
+            SkriptIO.error("Cannot change headers of a completed request.");
+            return;
+        }
+        if (header == null || header.isBlank()) {
+            return;
+        }
+        headers.remove(header);
+    }
+
+    @Override
     public @NotNull OutputStream acquireWriter() throws IOException {
         if (complete) {
             throw new IOException("Request has already been sent.");

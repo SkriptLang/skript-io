@@ -69,29 +69,35 @@ public class ExprHeaderOfRequest extends SimpleExpression<String> {
     @Override
     @Nullable
     public Class<?>[] acceptChange(Changer.@NotNull ChangeMode mode) {
-        return mode == Changer.ChangeMode.SET
-                ? CollectionUtils.array(String.class)
-                : null;
+        return switch (mode) {
+            case SET -> CollectionUtils.array(String.class);
+            case DELETE, RESET -> CollectionUtils.array();
+            default -> null;
+        };
     }
 
     @Override
     public void change(@NotNull Event event, Object @Nullable [] delta, Changer.@NotNull ChangeMode mode) {
-        if (delta == null || delta.length < 1) {
-            return;
-        }
-        String type = String.valueOf(delta[0]);
-        if (type == null) {
-            return;
-        }
         Transaction request = requestExpression.getSingle(event);
         if (request == null) {
             return;
         }
-        if (request instanceof MutableTransaction mutable) {
-            mutable.setHeader(headerExpression.getSingle(event), type);
-        } else {
-            SkriptIO.error("Cannot change the headers of a read-only transaction.");
+        String header = headerExpression.getSingle(event);
+        if (header == null || header.isBlank()) {
+            return;
         }
+        if (!(request instanceof MutableTransaction mutable)) {
+            SkriptIO.error("Cannot change the headers of a read-only transaction.");
+            return;
+        }
+        if (mode == Changer.ChangeMode.DELETE || mode == Changer.ChangeMode.RESET) {
+            mutable.removeHeader(header);
+            return;
+        }
+        if (delta == null || delta.length < 1) {
+            return;
+        }
+        mutable.setHeader(header, String.valueOf(delta[0]));
     }
 
     @Override

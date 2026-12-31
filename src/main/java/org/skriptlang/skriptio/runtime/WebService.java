@@ -8,6 +8,7 @@ import org.skriptlang.skriptio.utility.web.OutgoingRequest;
 import org.skriptlang.skriptio.utility.web.WebServer;
 
 import java.io.IOException;
+import java.net.InetSocketAddress;
 import java.net.http.HttpClient;
 import java.time.Duration;
 import java.util.ArrayList;
@@ -21,7 +22,7 @@ import java.util.Map;
 public final class WebService {
 
     private final EventContexts contexts;
-    private final Map<Integer, WebServer> servers = new HashMap<>();
+    private final Map<InetSocketAddress, WebServer> servers = new HashMap<>();
     private final HttpClient client = HttpClient.newBuilder()
             .connectTimeout(Duration.ofSeconds(5))
             .followRedirects(HttpClient.Redirect.NORMAL)
@@ -29,6 +30,17 @@ public final class WebService {
 
     WebService(EventContexts contexts) {
         this.contexts = contexts;
+    }
+
+    /**
+     * Resolves a bind address, returning null if the host cannot be resolved.
+     */
+    public static @Nullable InetSocketAddress resolveAddress(@Nullable String host, int port) {
+        if (host == null || host.isBlank()) {
+            return new InetSocketAddress(port);
+        }
+        InetSocketAddress address = new InetSocketAddress(host.trim(), port);
+        return address.isUnresolved() ? null : address;
     }
 
     /**
@@ -48,32 +60,66 @@ public final class WebService {
     }
 
     /**
-     * Returns the server running on the port, or null.
+     * Returns the server bound to the address, or null.
      */
-    public @Nullable WebServer getServer(int port) {
+    public @Nullable WebServer getServer(InetSocketAddress address) {
         synchronized (servers) {
-            return servers.get(port);
+            return servers.get(address);
         }
     }
 
     /**
-     * Returns the server for the port, creating one if needed.
+     * Returns the servers listening on the port.
      */
-    public WebServer getOrCreateServer(int port) {
+    public List<WebServer> getServers(int port) {
         synchronized (servers) {
-            return servers.computeIfAbsent(port, WebServer::new);
+            List<WebServer> matches = new ArrayList<>();
+            for (Map.Entry<InetSocketAddress, WebServer> entry : servers.entrySet()) {
+                if (entry.getKey().getPort() == port) {
+                    matches.add(entry.getValue());
+                }
+            }
+            return matches;
         }
     }
 
     /**
-     * Stops and removes the server on the port.
+     * Returns the server for the address, creating one if needed.
      */
-    public void closeServer(int port) {
+    public WebServer getOrCreateServer(InetSocketAddress address) {
+        synchronized (servers) {
+            return servers.computeIfAbsent(address, WebServer::new);
+        }
+    }
+
+    /**
+     * Stops and removes the server bound to the address.
+     */
+    public void closeServer(InetSocketAddress address) {
         WebServer server;
         synchronized (servers) {
-            server = servers.remove(port);
+            server = servers.remove(address);
         }
         if (server != null) {
+            server.closeAll();
+        }
+    }
+
+    /**
+     * Stops and removes every server listening on the port.
+     */
+    public void closeServers(int port) {
+        List<WebServer> removed = new ArrayList<>();
+        synchronized (servers) {
+            servers.entrySet().removeIf(entry -> {
+                if (entry.getKey().getPort() == port) {
+                    removed.add(entry.getValue());
+                    return true;
+                }
+                return false;
+            });
+        }
+        for (WebServer server : removed) {
             server.closeAll();
         }
     }

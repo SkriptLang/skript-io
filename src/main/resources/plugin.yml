@@ -1,7 +1,9 @@
-main: 'org.skriptlang.skriptio.SkriptIO'
-name: 'skript-io'
-version: '1.0.0'
-authors: [ "SkriptLang" ]
-depend: [ 'Skript' ]
-description: "Basic I/O support for Skript."
-api-version: '1.20'
+name: skript-io
+version: '${version}'
+main: org.skriptlang.skriptio.SkriptIO
+description: Basic I/O support for Skript.
+authors:
+  - SkriptLang
+depend:
+  - Skript
+api-version: '1.21'

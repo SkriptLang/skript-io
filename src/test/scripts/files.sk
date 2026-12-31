@@ -1,0 +1,61 @@
+test "file create read delete":
+    create file ./test/skriptio-basic.txt:
+        set the text content of the file to "hello"
+    assert unsafely file ./test/skriptio-basic.txt exists with "file was not created"
+    set {_text} to ""
+    read file ./test/skriptio-basic.txt:
+        set {_text} to the text content of the file
+    assert unsafely {_text} is "hello" with "file content was '%{_text}%'"
+    delete file ./test/skriptio-basic.txt
+    assert unsafely file ./test/skriptio-basic.txt does not exist with "file was not deleted"
+
+test "delayed file read":
+    create file ./test/skriptio-delayed.txt:
+        set the text content of the file to "delayed"
+    set {_text} to ""
+    read file ./test/skriptio-delayed.txt:
+        wait 1 tick
+        set {_text} to the text content of the file
+    assert unsafely {_text} is "delayed" with "delayed file content was '%{_text}%'"
+    delete file ./test/skriptio-delayed.txt
+
+test "file path policy rejects outside root":
+    create file "../skriptio-outside-test.txt"
+    assert unsafely file "../skriptio-outside-test.txt" does not exist with "outside file was created"
+
+test "copy file and folder":
+    create file ./test/copy-source.txt:
+        set the text content of the file to "copy me"
+    copy file ./test/copy-source.txt to ./test/copy-target.txt
+    assert unsafely file ./test/copy-target.txt exists with "copied file was not created"
+    set {_text} to ""
+    read file ./test/copy-target.txt:
+        set {_text} to the text content of the file
+    assert unsafely {_text} is "copy me" with "copied content was '%{_text}%'"
+    delete file ./test/copy-source.txt
+    delete file ./test/copy-target.txt
+
+    create folder ./test/copy-src-dir/
+    create file ./test/copy-src-dir/inner.txt:
+        set the text content of the file to "inner"
+    copy folder ./test/copy-src-dir/ to ./test/copy-dst-dir/
+    assert unsafely file ./test/copy-dst-dir/inner.txt exists with "copied folder file was not created"
+    recursively delete folder ./test/copy-src-dir/
+    recursively delete folder ./test/copy-dst-dir/
+
+test "list files and folders in directory":
+    create folder ./test/list-dir/
+    create folder ./test/list-dir/sub/
+    create file ./test/list-dir/a.txt
+    create file ./test/list-dir/sub/b.txt
+
+    set {_files::*} to files in directory ./test/list-dir/
+    assert unsafely size of {_files::*} is 1 with "expected 1 file, got %size of {_files::*}%"
+    set {_folders::*} to folders in directory ./test/list-dir/
+    assert unsafely size of {_folders::*} is 1 with "expected 1 folder, got %size of {_folders::*}%"
+    set {_recursive::*} to recursive files in directory ./test/list-dir/
+    assert unsafely size of {_recursive::*} is 2 with "expected 2 recursive files, got %size of {_recursive::*}%"
+    set {_contents::*} to contents of directory ./test/list-dir/
+    assert unsafely size of {_contents::*} is 2 with "expected 2 contents, got %size of {_contents::*}%"
+
+    recursively delete folder ./test/list-dir/

@@ -12,8 +12,12 @@ public final class CloseWebsiteTrigger extends TriggerItem {
 
     @Override
     protected boolean run(Event event) {
-        if (event instanceof VisitWebsiteEvent visit && !visit.isCancelled()) {
-            visit.closeResponse();
+        if (event instanceof VisitWebsiteEvent visit) {
+            if (visit.isCancelled()) {
+                visit.getExchange().close();
+            } else {
+                visit.closeResponse();
+            }
         }
         return true;
     }

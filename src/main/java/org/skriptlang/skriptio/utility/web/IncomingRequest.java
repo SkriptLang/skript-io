@@ -2,11 +2,14 @@ package org.skriptlang.skriptio.utility.web;
 
 import com.sun.net.httpserver.HttpExchange;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 import org.skriptlang.skriptio.utility.Readable;
 
 import java.io.Closeable;
 import java.io.InputStream;
 import java.net.URI;
+import java.net.URLDecoder;
+import java.nio.charset.StandardCharsets;
 
 /**
  * An HTTP request received by a website.
@@ -16,9 +19,9 @@ public final class IncomingRequest implements Readable, Request, Closeable {
     private final HttpExchange exchange;
     private final InputStream body;
 
-    public IncomingRequest(HttpExchange exchange) {
+    public IncomingRequest(HttpExchange exchange, long maxRequestBodySize) {
         this.exchange = exchange;
-        this.body = new LimitedInputStream(exchange.getRequestBody(), WebServer.MAX_REQUEST_BODY);
+        this.body = new LimitedInputStream(exchange.getRequestBody(), maxRequestBodySize);
     }
 
     public HttpExchange exchange() {
@@ -32,7 +35,42 @@ public final class IncomingRequest implements Readable, Request, Closeable {
 
     @Override
     public URI getPath() {
-        return exchange.getRequestURI();
+        String rawPath = exchange.getRequestURI().getRawPath();
+        if (rawPath == null || rawPath.isEmpty()) {
+            rawPath = "/";
+        }
+        return URI.create(rawPath);
+    }
+
+    public @Nullable String getQuery() {
+        return exchange.getRequestURI().getRawQuery();
+    }
+
+    public @Nullable String getQueryParameter(String name) {
+        if (name == null) {
+            return null;
+        }
+        String query = getQuery();
+        if (query == null || query.isEmpty()) {
+            return null;
+        }
+        for (String pair : query.split("&")) {
+            int separator = pair.indexOf('=');
+            String key = separator < 0 ? pair : pair.substring(0, separator);
+            if (!decode(key).equals(name)) {
+                continue;
+            }
+            return decode(separator < 0 ? "" : pair.substring(separator + 1));
+        }
+        return null;
+    }
+
+    private static String decode(String value) {
+        try {
+            return URLDecoder.decode(value, StandardCharsets.UTF_8);
+        } catch (IllegalArgumentException ex) {
+            return value;
+        }
     }
 
     @Override

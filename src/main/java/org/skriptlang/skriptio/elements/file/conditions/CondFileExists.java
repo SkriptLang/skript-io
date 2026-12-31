@@ -57,7 +57,7 @@ public class CondFileExists extends Condition {
             if (uri == null) {
                 return false;
             }
-            File file = SkriptIO.file(uri);
+            File file = SkriptIO.fileNoError(uri);
             if (file == null || !file.exists()) {
                 return false;
             }

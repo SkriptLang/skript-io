@@ -62,7 +62,9 @@ public abstract class Format<Type> {
 
     @SuppressWarnings("unchecked")
     public FormatInfo<Type> getInfo() {
-        return new FormatInfo<>((Class<Format<Type>>) getClass(), name.toLowerCase(Locale.ROOT), this);
+        FormatInfo<Type> info = new FormatInfo<>((Class<Format<Type>>) getClass(), name.toLowerCase(Locale.ROOT), this);
+        info.user(pattern);
+        return info;
     }
 
     public String getName() {

@@ -29,6 +29,7 @@ public final class WebModule extends HierarchicalAddonModule {
                 ExprOutgoingRequest::register,
                 ExprOutgoingResponse::register,
                 ExprPathOfRequest::register,
+                ExprQueryParameterOfRequest::register,
                 ExprSourceOfRequest::register,
                 ExprStatusCode::register,
                 LitContentType::register,

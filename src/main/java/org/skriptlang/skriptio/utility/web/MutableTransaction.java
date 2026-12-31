@@ -9,4 +9,6 @@ public interface MutableTransaction extends Transaction {
 
     void setHeader(String header, String value);
 
+    void removeHeader(String header);
+
 }
