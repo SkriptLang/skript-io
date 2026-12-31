@@ -138,7 +138,7 @@ public class EffEncode extends Effect {
 
     private void decode(Event event, Format<?> format) {
         if (isMap) {
-            Object source = null;
+            Object source;
             String name = StringUtils.substring(targetVariable.getName().toString(event), 0, -1);
             source = Variables.getVariable(name + "*", event, targetVariable.isLocal());
             if (!(source instanceof Map<?, ?> map)) {

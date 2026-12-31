@@ -1,5 +1,8 @@
+import com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar
+
 plugins {
     java
+    id("com.gradleup.shadow") version "9.6.1"
     id("xyz.jpenilla.run-paper") version "3.1.0"
 }
 
@@ -14,6 +17,7 @@ repositories {
 
 dependencies {
     implementation("org.jetbrains:annotations:26.1.0")
+    implementation("org.bstats:bstats-bukkit:3.2.1")
 
     compileOnly("io.papermc.paper:paper-api:1.21.5-R0.1-SNAPSHOT")
     compileOnly("com.github.SkriptLang:Skript:2.17.2")
@@ -40,13 +44,6 @@ tasks {
         }
     }
 
-    jar {
-        archiveFileName.set("skript.io.jar")
-        duplicatesStrategy = DuplicatesStrategy.EXCLUDE
-        exclude("META-INF/*.SF", "META-INF/*.DSA", "META-INF/*.RSA")
-        from({ configurations.runtimeClasspath.get().map { if (it.isDirectory) it else zipTree(it) } })
-    }
-
     test {
         useJUnitPlatform()
     }
@@ -55,4 +52,16 @@ tasks {
         minecraftVersion("1.21.5")
         jvmArgs("-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:6969")
     }
+}
+
+tasks.replace("jar", ShadowJar::class.java).apply {
+    archiveFileName.set("skript.io.jar")
+    exclude("META-INF/*.SF", "META-INF/*.DSA", "META-INF/*.RSA")
+    from(sourceSets.main.get().output)
+    configurations.convention(listOf(project.configurations.runtimeClasspath.get()))
+    relocate("org.bstats", "org.skriptlang.skriptio.bstats")
+}
+
+tasks.shadowJar {
+    enabled = false
 }

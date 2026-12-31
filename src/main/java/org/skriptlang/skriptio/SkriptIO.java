@@ -2,6 +2,7 @@ package org.skriptlang.skriptio;
 
 import ch.njol.skript.Skript;
 import ch.njol.skript.util.Version;
+import org.bstats.bukkit.Metrics;
 import org.bukkit.plugin.PluginManager;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
@@ -106,13 +107,13 @@ public class SkriptIO extends JavaPlugin {
         PluginManager manager = getServer().getPluginManager();
 
         if (Skript.getVersion().isSmallerThan(MINIMUM_SUPPORTED_SK_VERSION)) {
-            getLogger().severe("You are running an unsupported version of Skript." +
-                    "Please update to at least Skript " + MINIMUM_SUPPORTED_SK_VERSION + " or else you might run into issues!");
+            getLogger().severe("You are running an unsupported version of Skript. Please update to at least Skript " + MINIMUM_SUPPORTED_SK_VERSION);
             manager.disablePlugin(this);
             return;
         }
 
         runtime = new SkriptIORuntime();
+        new Metrics(this, 36397);
         addon = Skript.instance().registerAddon(getClass(), getName());
         addon.loadModules(new SkriptIOModule());
     }
