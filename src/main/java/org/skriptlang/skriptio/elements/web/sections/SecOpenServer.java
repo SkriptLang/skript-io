@@ -7,6 +7,7 @@ import ch.njol.skript.doc.Example;
 import ch.njol.skript.doc.Name;
 import ch.njol.skript.doc.Since;
 import ch.njol.skript.lang.*;
+import ch.njol.skript.lang.SkriptParser.ParseResult;
 import ch.njol.util.Kleenean;
 import org.bukkit.event.Event;
 import org.jetbrains.annotations.NotNull;
@@ -15,12 +16,14 @@ import org.skriptlang.skript.registration.SyntaxInfo;
 import org.skriptlang.skript.registration.SyntaxRegistry;
 import org.skriptlang.skriptio.SkriptIO;
 import org.skriptlang.skriptio.event.VisitWebsiteEvent;
+import org.skriptlang.skriptio.utility.web.CloseWebsiteTrigger;
 import org.skriptlang.skriptio.utility.web.PostHandler;
 import org.skriptlang.skriptio.utility.web.SimpleHandler;
 import org.skriptlang.skriptio.utility.web.WebServer;
 
 import java.net.URI;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 @Name("Open Website")
 @Description("""
@@ -70,11 +73,12 @@ public class SecOpenServer extends EffectSection {
 
     protected @Nullable Expression<Number> portExpression;
     protected Trigger trigger;
+    protected boolean delayed;
 
     @Override
     @SuppressWarnings("unchecked")
     public boolean init(Expression<?> @NotNull [] expressions, int matchedPattern, @NotNull Kleenean kleenean,
-                        SkriptParser.@NotNull ParseResult result, @Nullable SectionNode sectionNode,
+                        @NotNull ParseResult result, @Nullable SectionNode sectionNode,
                         @Nullable List<TriggerItem> list) {
         if (getParser().isCurrentSection(SecOpenServer.class)
             || getParser().isCurrentEvent(VisitWebsiteEvent.class)) {
@@ -94,7 +98,13 @@ public class SecOpenServer extends EffectSection {
             return false;
         }
         assert sectionNode != null;
-        trigger = loadCode(sectionNode, "website visit event", VisitWebsiteEvent.class);
+        AtomicBoolean delayed = new AtomicBoolean();
+        trigger = loadCode(sectionNode, "website visit event", null, () ->
+                delayed.set(!getParser().getHasDelayBefore().isFalse()), VisitWebsiteEvent.class);
+        this.delayed = delayed.get();
+        if (this.delayed) {
+            trigger.setNext(new CloseWebsiteTrigger());
+        }
         return true;
     }
 
@@ -135,7 +145,7 @@ public class SecOpenServer extends EffectSection {
 
     protected PostHandler createHandler(WebServer server, URI path) {
         assert first != null;
-        return new SimpleHandler(server, path, trigger);
+        return new SimpleHandler(server, path, trigger, delayed);
     }
 
     @Override

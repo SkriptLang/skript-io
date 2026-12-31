@@ -6,7 +6,7 @@ import ch.njol.skript.doc.Example;
 import ch.njol.skript.doc.Name;
 import ch.njol.skript.doc.Since;
 import ch.njol.skript.lang.Expression;
-import ch.njol.skript.lang.SkriptParser;
+import ch.njol.skript.lang.SkriptParser.ParseResult;
 import ch.njol.skript.lang.util.SimpleExpression;
 import ch.njol.util.Kleenean;
 import ch.njol.util.coll.CollectionUtils;
@@ -19,7 +19,6 @@ import org.skriptlang.skriptio.SkriptIO;
 import org.skriptlang.skriptio.event.VisitWebsiteEvent;
 import org.skriptlang.skriptio.utility.Readable;
 import org.skriptlang.skriptio.utility.ResourceTransfer;
-import org.skriptlang.skriptio.utility.Writable;
 import org.skriptlang.skriptio.utility.web.OutgoingResponse;
 
 import java.io.InputStream;
@@ -49,7 +48,7 @@ public class ExprOutgoingResponse extends SimpleExpression<OutgoingResponse> {
 
     @Override
     public boolean init(Expression<?> @NotNull [] expressions, int matchedPattern, @NotNull Kleenean isDelayed,
-                        SkriptParser.@NotNull ParseResult result) {
+                        @NotNull ParseResult result) {
         return getParser().isCurrentEvent(VisitWebsiteEvent.class);
     }
 
@@ -79,7 +78,7 @@ public class ExprOutgoingResponse extends SimpleExpression<OutgoingResponse> {
         if (!(event instanceof VisitWebsiteEvent visit)) {
             return;
         }
-        Writable writable = Writable.simple(visit.getExchange().getResponseBody());
+        OutgoingResponse response = new OutgoingResponse(visit, visit.getExchange());
         if (mode == Changer.ChangeMode.ADD) {
             if (!visit.isStatusCodeSet()) {
                 SkriptIO.error("Tried to send data before setting the status code.");
@@ -90,9 +89,9 @@ public class ExprOutgoingResponse extends SimpleExpression<OutgoingResponse> {
             }
             for (Object thing : delta) {
                 switch (thing) {
-                    case String string -> writable.write(string);
-                    case InputStream stream -> ResourceTransfer.transfer(Readable.simple(stream), writable);
-                    case Readable readable -> ResourceTransfer.transfer(readable, writable);
+                    case String string -> response.write(string);
+                    case InputStream stream -> ResourceTransfer.transfer(Readable.simple(stream), response);
+                    case Readable readable -> ResourceTransfer.transfer(readable, response);
                     case null, default -> {}
                 }
             }

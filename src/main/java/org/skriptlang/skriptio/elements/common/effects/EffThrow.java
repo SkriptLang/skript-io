@@ -8,7 +8,7 @@ import ch.njol.skript.doc.Since;
 import ch.njol.skript.lang.Effect;
 import ch.njol.skript.lang.Expression;
 import ch.njol.skript.lang.Literal;
-import ch.njol.skript.lang.SkriptParser;
+import ch.njol.skript.lang.SkriptParser.ParseResult;
 import ch.njol.util.Kleenean;
 import org.bukkit.event.Event;
 import org.jetbrains.annotations.NotNull;
@@ -48,7 +48,7 @@ public class EffThrow extends Effect {
     @Override
     @SuppressWarnings("unchecked")
     public boolean init(Expression<?> @NotNull [] expressions, int matchedPattern, @NotNull Kleenean kleenean,
-                        SkriptParser.@NotNull ParseResult result) {
+                        @NotNull ParseResult result) {
         hasMessage = matchedPattern == 1;
         if (expressions[0] instanceof Literal<?> literal && literal.getSingle() instanceof ErrorInfo<?> info) {
             errorType = info;

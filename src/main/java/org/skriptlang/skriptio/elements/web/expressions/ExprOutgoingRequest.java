@@ -6,7 +6,7 @@ import ch.njol.skript.doc.Example;
 import ch.njol.skript.doc.Name;
 import ch.njol.skript.doc.Since;
 import ch.njol.skript.lang.Expression;
-import ch.njol.skript.lang.SkriptParser;
+import ch.njol.skript.lang.SkriptParser.ParseResult;
 import ch.njol.skript.lang.util.SimpleExpression;
 import ch.njol.util.Kleenean;
 import org.bukkit.event.Event;
@@ -38,7 +38,7 @@ public class ExprOutgoingRequest extends SimpleExpression<OutgoingRequest> {
 
     @Override
     public boolean init(Expression<?> @NotNull [] expressions, int matchedPattern, @NotNull Kleenean isDelayed,
-                        SkriptParser.@NotNull ParseResult result) {
+                        @NotNull ParseResult result) {
         return getParser().isCurrentSection(SecOpenRequest.class);
     }
 

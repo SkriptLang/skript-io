@@ -8,14 +8,8 @@ public interface Transaction extends Resource, Closeable {
 
     String getMethod();
 
-    void setMethod(String mode);
-
     String getContentType();
 
-    void setContentType(String type);
-
     String getHeader(String header);
-
-    void setHeader(String header, String type);
 
 }

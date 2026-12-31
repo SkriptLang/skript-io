@@ -8,25 +8,35 @@ import org.skriptlang.skriptio.event.VisitWebsiteEvent;
 
 import java.net.URI;
 
-public record SimpleHandler(WebServer server, URI path, Trigger trigger) implements PostHandler {
+public record SimpleHandler(WebServer server, URI path, Trigger trigger, boolean delayed) implements PostHandler {
 
     @Override
     public void handle(HttpExchange exchange) {
-        SkriptIO.runtime().scheduler().runOnMainThread(() -> handleMainThread(exchange));
+        try {
+            SkriptIO.runtime().scheduler().runOnMainThread(() -> handleMainThread(exchange));
+        } catch (Throwable throwable) {
+            exchange.close();
+            SkriptIO.error(throwable);
+        }
     }
 
     private void handleMainThread(HttpExchange exchange) {
+        VisitWebsiteEvent event = new VisitWebsiteEvent(server, exchange, path);
+        boolean completed = false;
         try {
-            VisitWebsiteEvent event = new VisitWebsiteEvent(server, exchange, path);
             Bukkit.getPluginManager().callEvent(event);
             if (event.isCancelled()) {
                 return;
             }
-            trigger.execute(event);
+            completed = trigger.execute(event);
         } catch (Throwable throwable) {
             SkriptIO.error(throwable);
         } finally {
-            exchange.close();
+            if (event.isCancelled()) {
+                exchange.close();
+            } else if (!completed || !delayed) {
+                event.closeResponse();
+            }
         }
     }
 

@@ -11,6 +11,8 @@ import org.bukkit.event.Event;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.skriptlang.skript.registration.SyntaxRegistry;
+import org.skriptlang.skriptio.SkriptIO;
+import org.skriptlang.skriptio.utility.web.MutableTransaction;
 import org.skriptlang.skriptio.utility.web.Transaction;
 
 @Name("Content Type of Request/Response")
@@ -64,7 +66,11 @@ public class ExprContentTypeOfRequest extends SimplePropertyExpression<Transacti
         if (request == null) {
             return;
         }
-        request.setContentType(type);
+        if (request instanceof MutableTransaction mutable) {
+            mutable.setContentType(type);
+        } else {
+            SkriptIO.error("Cannot change the content type of a read-only transaction.");
+        }
     }
 
     @Override

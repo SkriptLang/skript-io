@@ -8,6 +8,7 @@ import ch.njol.skript.doc.Name;
 import ch.njol.skript.doc.Since;
 import ch.njol.skript.effects.Delay;
 import ch.njol.skript.lang.*;
+import ch.njol.skript.lang.SkriptParser.ParseResult;
 import ch.njol.skript.lang.util.SectionUtils;
 import ch.njol.skript.variables.Variables;
 import ch.njol.util.Kleenean;
@@ -49,7 +50,7 @@ public class SecRunOnIoThread extends EffectSection {
 
     @Override
     public boolean init(Expression<?> @NotNull [] expressions, int matchedPattern, @NotNull Kleenean isDelayed,
-                        SkriptParser.@NotNull ParseResult result, @Nullable SectionNode sectionNode,
+                        @NotNull ParseResult result, @Nullable SectionNode sectionNode,
                         @Nullable List<TriggerItem> triggerItems) {
         if (!hasSection() || sectionNode == null) {
             Skript.error("A 'run on io thread' section requires a section to run.");

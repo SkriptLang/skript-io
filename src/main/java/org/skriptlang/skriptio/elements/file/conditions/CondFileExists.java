@@ -6,7 +6,7 @@ import ch.njol.skript.doc.Name;
 import ch.njol.skript.doc.Since;
 import ch.njol.skript.lang.Condition;
 import ch.njol.skript.lang.Expression;
-import ch.njol.skript.lang.SkriptParser;
+import ch.njol.skript.lang.SkriptParser.ParseResult;
 import ch.njol.util.Kleenean;
 import org.bukkit.event.Event;
 import org.jetbrains.annotations.NotNull;
@@ -43,7 +43,7 @@ public class CondFileExists extends Condition {
     @Override
     @SuppressWarnings("unchecked")
     public boolean init(Expression<?>[] expressions, int matchedPattern, @NotNull Kleenean kleenean,
-                        SkriptParser.@NotNull ParseResult result) {
+                        @NotNull ParseResult result) {
         uriExpression = (Expression<URI>) expressions[0];
         mode = Math.min(matchedPattern, 2);
         setNegated(result.hasTag("negated"));

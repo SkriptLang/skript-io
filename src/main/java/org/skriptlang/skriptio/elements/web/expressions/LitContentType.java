@@ -5,7 +5,7 @@ import ch.njol.skript.doc.Example;
 import ch.njol.skript.doc.Name;
 import ch.njol.skript.doc.Since;
 import ch.njol.skript.lang.Expression;
-import ch.njol.skript.lang.SkriptParser;
+import ch.njol.skript.lang.SkriptParser.ParseResult;
 import ch.njol.skript.lang.util.SimpleLiteral;
 import ch.njol.util.Kleenean;
 import org.bukkit.event.Event;
@@ -73,7 +73,7 @@ public class LitContentType extends SimpleLiteral<String> {
     }
 
     @Override
-    public boolean init(Expression<?>[] expressions, int pattern, Kleenean delayed, SkriptParser.ParseResult result) {
+    public boolean init(Expression<?>[] expressions, int pattern, Kleenean delayed, ParseResult result) {
         type = typeNames[pattern];
         data = new String[] {contentTypes[pattern].mimeType()};
         return true;

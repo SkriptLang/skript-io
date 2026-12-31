@@ -9,6 +9,7 @@ import ch.njol.skript.doc.Example;
 import ch.njol.skript.doc.Name;
 import ch.njol.skript.doc.Since;
 import ch.njol.skript.lang.*;
+import ch.njol.skript.lang.SkriptParser.ParseResult;
 import ch.njol.util.Kleenean;
 import org.bukkit.event.Event;
 import org.jetbrains.annotations.NotNull;
@@ -93,7 +94,7 @@ public class EffSecCatch extends EffectSection {
 
     @Override
     public boolean init(Expression<?> @NotNull [] expressions, int matchedPattern, @NotNull Kleenean kleenean,
-                        SkriptParser.@NotNull ParseResult result, @Nullable SectionNode sectionNode,
+                        @NotNull ParseResult result, @Nullable SectionNode sectionNode,
                         List<TriggerItem> list) {
         // Look for our preceding EffSecTry
         if (list != null) {

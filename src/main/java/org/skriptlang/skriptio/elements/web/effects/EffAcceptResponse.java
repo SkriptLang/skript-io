@@ -6,7 +6,7 @@ import ch.njol.skript.doc.Name;
 import ch.njol.skript.doc.Since;
 import ch.njol.skript.lang.Effect;
 import ch.njol.skript.lang.Expression;
-import ch.njol.skript.lang.SkriptParser;
+import ch.njol.skript.lang.SkriptParser.ParseResult;
 import ch.njol.util.Kleenean;
 import org.bukkit.event.Event;
 import org.jetbrains.annotations.NotNull;
@@ -15,8 +15,6 @@ import org.skriptlang.skript.registration.SyntaxRegistry;
 import org.skriptlang.skriptio.SkriptIO;
 import org.skriptlang.skriptio.utility.web.IncomingResponse;
 import org.skriptlang.skriptio.utility.web.OutgoingRequest;
-
-import java.io.IOException;
 
 @Name("Expect Response")
 @Description("""
@@ -50,7 +48,7 @@ public class EffAcceptResponse extends Effect {
 
     @Override
     public boolean init(Expression<?>[] expressions, int matchedPattern, Kleenean delayed,
-                        SkriptParser.ParseResult result) {
+                        ParseResult result) {
         return true;
     }
 
@@ -60,13 +58,10 @@ public class EffAcceptResponse extends Effect {
         if (request == null) {
             return;
         }
-        try {
-            request.exchange().connect();
-        } catch (IOException ex) {
-            SkriptIO.error(ex);
-            return;
+        IncomingResponse response = SkriptIO.runtime().web().send(request);
+        if (response != null) {
+            SkriptIO.runtime().web().pushResponse(event, response);
         }
-        SkriptIO.runtime().web().pushResponse(event, new IncomingResponse(request.exchange()));
     }
 
     @Override

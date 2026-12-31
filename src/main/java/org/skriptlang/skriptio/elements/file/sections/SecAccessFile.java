@@ -4,7 +4,7 @@ import ch.njol.skript.config.SectionNode;
 import ch.njol.skript.effects.Delay;
 import ch.njol.skript.lang.EffectSection;
 import ch.njol.skript.lang.Expression;
-import ch.njol.skript.lang.SkriptParser;
+import ch.njol.skript.lang.SkriptParser.ParseResult;
 import ch.njol.skript.lang.TriggerItem;
 import ch.njol.skript.variables.Variables;
 import ch.njol.util.Kleenean;
@@ -27,7 +27,7 @@ public abstract class SecAccessFile extends EffectSection {
     @Override
     @SuppressWarnings("unchecked")
     public boolean init(Expression<?> @NotNull [] expressions, int matchedPattern, @NotNull Kleenean kleenean,
-                        SkriptParser.@NotNull ParseResult result, @Nullable SectionNode sectionNode,
+                        @NotNull ParseResult result, @Nullable SectionNode sectionNode,
                         @Nullable List<TriggerItem> list) {
         pathExpression = (Expression<URI>) expressions[0];
         if (hasSection()) {

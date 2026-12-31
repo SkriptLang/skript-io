@@ -12,7 +12,7 @@ import ch.njol.skript.expressions.base.SimplePropertyExpression;
 import ch.njol.skript.lang.Expression;
 import ch.njol.skript.lang.Literal;
 import ch.njol.skript.lang.ParseContext;
-import ch.njol.skript.lang.SkriptParser;
+import ch.njol.skript.lang.SkriptParser.ParseResult;
 import ch.njol.skript.util.StringMode;
 import ch.njol.util.Kleenean;
 import ch.njol.util.coll.CollectionUtils;
@@ -61,7 +61,7 @@ public class ExprContentOfResource extends SimplePropertyExpression<Resource, Ob
     @Override
     @SuppressWarnings("unchecked")
     public boolean init(Expression<?>[] expressions, int matchedPattern, @NotNull Kleenean isDelayed,
-                        SkriptParser.@NotNull ParseResult result) {
+                        @NotNull ParseResult result) {
         setExpr((Expression<Resource>) expressions[1 - matchedPattern]);
         classInfo = ((Literal<ClassInfo<?>>) expressions[matchedPattern]).getSingle();
         returnType = classInfo.getC();

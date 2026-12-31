@@ -6,7 +6,7 @@ import ch.njol.skript.doc.Example;
 import ch.njol.skript.doc.Name;
 import ch.njol.skript.doc.Since;
 import ch.njol.skript.lang.Expression;
-import ch.njol.skript.lang.SkriptParser;
+import ch.njol.skript.lang.SkriptParser.ParseResult;
 import ch.njol.skript.lang.util.SimpleExpression;
 import ch.njol.util.Kleenean;
 import org.bukkit.event.Event;
@@ -47,14 +47,14 @@ public class ExprIncomingRequest extends SimpleExpression<IncomingRequest> {
 
     @Override
     public boolean init(Expression<?> @NotNull [] expressions, int matchedPattern, @NotNull Kleenean isDelayed,
-                        SkriptParser.@NotNull ParseResult result) {
+                        @NotNull ParseResult result) {
         return getParser().isCurrentEvent(VisitWebsiteEvent.class);
     }
 
     @Override
     protected IncomingRequest @NotNull [] get(@NotNull Event event) {
         if (event instanceof VisitWebsiteEvent visit) {
-            return new IncomingRequest[] {new IncomingRequest(visit.getExchange())};
+            return new IncomingRequest[] {visit.getRequest()};
         }
         return new IncomingRequest[0];
     }

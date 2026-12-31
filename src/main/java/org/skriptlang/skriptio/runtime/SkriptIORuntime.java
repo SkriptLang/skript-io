@@ -1,5 +1,6 @@
 package org.skriptlang.skriptio.runtime;
 
+import org.skriptlang.skriptio.SkriptIO;
 import org.skriptlang.skriptio.path.PathPolicy;
 
 import java.nio.file.Paths;
@@ -9,7 +10,7 @@ import java.nio.file.Paths;
  * Created when the plugin is enabled and closed when it is disabled.
  * <p>
  * Not an {@link AutoCloseable} on purpose to suppress warnings on
- * every {@link org.skriptlang.skriptio.SkriptIO#runtime()} usage
+ * every {@link SkriptIO#runtime()} usage
  */
 public final class SkriptIORuntime {
 

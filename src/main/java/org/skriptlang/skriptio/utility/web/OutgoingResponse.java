@@ -1,5 +1,6 @@
 package org.skriptlang.skriptio.utility.web;
 
+import com.sun.net.httpserver.HttpExchange;
 import org.jetbrains.annotations.NotNull;
 import org.skriptlang.skriptio.SkriptIO;
 import org.skriptlang.skriptio.event.VisitWebsiteEvent;
@@ -10,8 +11,11 @@ import java.io.IOException;
 import java.io.OutputStream;
 import java.util.List;
 
-public record OutgoingResponse(VisitWebsiteEvent event, com.sun.net.httpserver.HttpExchange exchange)
-    implements Writable, Closeable, Response {
+/**
+ * The response sent back to a website visitor.
+ */
+public record OutgoingResponse(VisitWebsiteEvent event, HttpExchange exchange)
+        implements Writable, Closeable, MutableResponse {
 
     @Override
     public String getMethod() {
@@ -20,59 +24,56 @@ public record OutgoingResponse(VisitWebsiteEvent event, com.sun.net.httpserver.H
 
     @Override
     public String getContentType() {
-        return null;
+        return exchange.getResponseHeaders().getFirst("Content-Type");
     }
 
     @Override
     public void setContentType(String type) {
-        exchange.getResponseHeaders().set("Content-Type", String.valueOf(type));
+        setHeader("Content-Type", type);
     }
 
     @Override
     public String getHeader(String header) {
-        List<String> strings = exchange.getResponseHeaders().get(String.valueOf(header));
-        if (strings == null || strings.isEmpty()) {
+        if (header == null) {
             return null;
         }
-        return strings.getFirst();
+        List<String> values = exchange.getResponseHeaders().get(header);
+        if (values == null || values.isEmpty()) {
+            return null;
+        }
+        return values.getFirst();
     }
 
     @Override
-    public void setHeader(String header, String type) {
-        if (header == null) {
+    public void setHeader(String header, String value) {
+        if (header == null || header.isBlank()) {
             return;
         }
-        exchange.getResponseHeaders().set(header, String.valueOf(type));
+        if (event.isHeadersSent()) {
+            SkriptIO.error("Cannot change headers after the response has started.");
+            return;
+        }
+        exchange.getResponseHeaders().set(header, String.valueOf(value));
     }
 
     @Override
     public void close() {
-        exchange.close();
+        event.closeResponse();
     }
 
     @Override
-    public @NotNull OutputStream acquireWriter() {
-        if (event != null && !event.isStatusCodeSet()) {
-            setStatusCode(200);
-        }
-        return exchange.getResponseBody();
+    public @NotNull OutputStream acquireWriter() throws IOException {
+        return event.getResponseBody();
     }
 
     @Override
     public int statusCode() {
-        if (event != null) {
-            return event.getStatusCode();
-        }
-        return exchange.getResponseCode();
+        return event.getStatusCode();
     }
 
     @Override
     public void setStatusCode(int status) {
-        try {
-            exchange.sendResponseHeaders(status, 0);
-        } catch (IOException ex) {
-            SkriptIO.error(ex);
-        }
+        event.setStatusCode(status);
     }
 
 }

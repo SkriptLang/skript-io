@@ -6,9 +6,11 @@ import org.bukkit.event.Event;
 import org.bukkit.event.HandlerList;
 import org.jetbrains.annotations.NotNull;
 import org.skriptlang.skriptio.SkriptIO;
+import org.skriptlang.skriptio.utility.web.IncomingRequest;
 import org.skriptlang.skriptio.utility.web.WebServer;
 
 import java.io.IOException;
+import java.io.OutputStream;
 import java.net.URI;
 
 public class VisitWebsiteEvent extends Event implements Cancellable {
@@ -17,8 +19,10 @@ public class VisitWebsiteEvent extends Event implements Cancellable {
     private final WebServer server;
     private final HttpExchange exchange;
     private final URI root;
+    private IncomingRequest request;
     private boolean cancelled;
     private int statusCode = -1;
+    private boolean headersSent;
 
     public VisitWebsiteEvent(WebServer server, HttpExchange exchange, URI root) {
         super(true);
@@ -48,6 +52,13 @@ public class VisitWebsiteEvent extends Event implements Cancellable {
         return root;
     }
 
+    public IncomingRequest getRequest() {
+        if (request == null) {
+            request = new IncomingRequest(exchange);
+        }
+        return request;
+    }
+
     public boolean isStatusCodeSet() {
         return statusCode != -1;
     }
@@ -57,12 +68,50 @@ public class VisitWebsiteEvent extends Event implements Cancellable {
     }
 
     public void setStatusCode(int code) {
-        if (isStatusCodeSet()) return;
+        if (headersSent) {
+            SkriptIO.error("Cannot change the status code after the response has started.");
+            return;
+        }
+        if (code < 100 || code > 999) {
+            SkriptIO.error("Invalid HTTP status code: " + code);
+            return;
+        }
         statusCode = code;
+    }
+
+    public boolean isHeadersSent() {
+        return headersSent;
+    }
+
+    /**
+     * Sends the response headers if they have not been sent yet.
+     */
+    public void sendResponseHeaders() throws IOException {
+        if (headersSent) {
+            return;
+        }
+        if (statusCode == -1) {
+            statusCode = 200;
+        }
+        exchange.sendResponseHeaders(statusCode, 0);
+        headersSent = true;
+    }
+
+    public OutputStream getResponseBody() throws IOException {
+        sendResponseHeaders();
+        return exchange.getResponseBody();
+    }
+
+    /**
+     * Sends any missing headers and closes the exchange.
+     */
+    public void closeResponse() {
         try {
-            exchange.sendResponseHeaders(code, 0);
+            sendResponseHeaders();
         } catch (IOException ex) {
             SkriptIO.error(ex);
+        } finally {
+            exchange.close();
         }
     }
 
@@ -73,7 +122,7 @@ public class VisitWebsiteEvent extends Event implements Cancellable {
 
     @Override
     public void setCancelled(boolean cancel) {
-        cancelled = cancel;
+        this.cancelled = cancel;
     }
 
 }

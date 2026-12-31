@@ -11,6 +11,8 @@ import org.bukkit.event.Event;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.skriptlang.skript.registration.SyntaxRegistry;
+import org.skriptlang.skriptio.SkriptIO;
+import org.skriptlang.skriptio.utility.web.MutableRequest;
 import org.skriptlang.skriptio.utility.web.Transaction;
 
 @Name("Method of Request")
@@ -66,7 +68,11 @@ public class ExprMethodOfRequest extends SimplePropertyExpression<Transaction, S
         if (request == null) {
             return;
         }
-        request.setMethod(method);
+        if (request instanceof MutableRequest mutable) {
+            mutable.setMethod(method);
+        } else {
+            SkriptIO.error("Cannot change the method of a read-only request.");
+        }
     }
 
     @Override

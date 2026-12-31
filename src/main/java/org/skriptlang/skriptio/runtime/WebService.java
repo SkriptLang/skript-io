@@ -2,10 +2,14 @@ package org.skriptlang.skriptio.runtime;
 
 import org.bukkit.event.Event;
 import org.jetbrains.annotations.Nullable;
+import org.skriptlang.skriptio.SkriptIO;
 import org.skriptlang.skriptio.utility.web.IncomingResponse;
 import org.skriptlang.skriptio.utility.web.OutgoingRequest;
 import org.skriptlang.skriptio.utility.web.WebServer;
 
+import java.io.IOException;
+import java.net.http.HttpClient;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -18,9 +22,29 @@ public final class WebService {
 
     private final EventContexts contexts;
     private final Map<Integer, WebServer> servers = new HashMap<>();
+    private final HttpClient client = HttpClient.newBuilder()
+            .connectTimeout(Duration.ofSeconds(5))
+            .followRedirects(HttpClient.Redirect.NORMAL)
+            .build();
 
     WebService(EventContexts contexts) {
         this.contexts = contexts;
+    }
+
+    /**
+     * Sends the request and returns the response, or null if sending failed.
+     */
+    public @Nullable IncomingResponse send(OutgoingRequest request) {
+        try {
+            return request.send(client);
+        } catch (IOException ex) {
+            SkriptIO.error(ex);
+            return null;
+        } catch (InterruptedException ex) {
+            Thread.currentThread().interrupt();
+            SkriptIO.error(ex);
+            return null;
+        }
     }
 
     /**
@@ -125,6 +149,7 @@ public final class WebService {
         for (WebServer server : copy) {
             server.closeAll();
         }
+        client.close();
     }
 
 }

@@ -7,7 +7,7 @@ import ch.njol.skript.doc.Name;
 import ch.njol.skript.doc.Since;
 import ch.njol.skript.expressions.base.PropertyExpression;
 import ch.njol.skript.lang.Expression;
-import ch.njol.skript.lang.SkriptParser;
+import ch.njol.skript.lang.SkriptParser.ParseResult;
 import ch.njol.skript.lang.util.SimpleExpression;
 import ch.njol.util.Kleenean;
 import ch.njol.util.coll.CollectionUtils;
@@ -16,6 +16,8 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.skriptlang.skript.registration.SyntaxInfo;
 import org.skriptlang.skript.registration.SyntaxRegistry;
+import org.skriptlang.skriptio.SkriptIO;
+import org.skriptlang.skriptio.utility.web.MutableTransaction;
 import org.skriptlang.skriptio.utility.web.Transaction;
 
 @Name("Header of Request")
@@ -48,7 +50,7 @@ public class ExprHeaderOfRequest extends SimpleExpression<String> {
     @Override
     @SuppressWarnings("unchecked")
     public boolean init(Expression<?>[] expressions, int matchedPattern, @NotNull Kleenean isDelayed,
-                        SkriptParser.ParseResult result) {
+                        ParseResult result) {
         requestExpression = ((Expression<Transaction>) expressions[1 - matchedPattern]);
         headerExpression = ((Expression<String>) expressions[matchedPattern]);
         return true;
@@ -84,7 +86,11 @@ public class ExprHeaderOfRequest extends SimpleExpression<String> {
         if (request == null) {
             return;
         }
-        request.setHeader(headerExpression.getSingle(event), type);
+        if (request instanceof MutableTransaction mutable) {
+            mutable.setHeader(headerExpression.getSingle(event), type);
+        } else {
+            SkriptIO.error("Cannot change the headers of a read-only transaction.");
+        }
     }
 
     @Override

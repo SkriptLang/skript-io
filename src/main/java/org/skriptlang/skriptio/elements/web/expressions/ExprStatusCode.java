@@ -18,6 +18,7 @@ import org.skriptlang.skript.registration.SyntaxInfo;
 import org.skriptlang.skript.registration.SyntaxRegistry;
 import org.skriptlang.skriptio.SkriptIO;
 import org.skriptlang.skriptio.event.VisitWebsiteEvent;
+import org.skriptlang.skriptio.utility.web.MutableResponse;
 import org.skriptlang.skriptio.utility.web.Response;
 import org.skriptlang.skriptio.utility.web.Transaction;
 
@@ -95,7 +96,11 @@ public class ExprStatusCode extends SimpleExpression<Number> {
                     return;
                 }
                 if (delta[0] instanceof Number number) {
-                    res.setStatusCode(number.intValue());
+                    if (res instanceof MutableResponse mutable) {
+                        mutable.setStatusCode(number.intValue());
+                    } else {
+                        SkriptIO.error("Cannot change the status code of a read-only response.");
+                    }
                 }
             }
         } else if (event instanceof VisitWebsiteEvent visit) {

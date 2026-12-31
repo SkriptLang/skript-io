@@ -7,7 +7,7 @@ import ch.njol.skript.doc.Example;
 import ch.njol.skript.doc.Name;
 import ch.njol.skript.doc.Since;
 import ch.njol.skript.lang.Expression;
-import ch.njol.skript.lang.SkriptParser;
+import ch.njol.skript.lang.SkriptParser.ParseResult;
 import ch.njol.skript.lang.util.SimpleExpression;
 import ch.njol.util.Kleenean;
 import ch.njol.util.coll.CollectionUtils;
@@ -39,7 +39,7 @@ public class ExprCurrentFile extends SimpleExpression<FileController> {
 
     @Override
     public boolean init(Expression<?> @NotNull [] expressions, int matchedPattern, Kleenean isDelayed,
-                        SkriptParser.ParseResult parseResult) {
+                        ParseResult parseResult) {
         if (!getParser().isCurrentSection(SecAccessFile.class)) {
             Skript.error("You can't use '" + parseResult.expr + "' outside a file access section.");
             return false;

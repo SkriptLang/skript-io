@@ -8,7 +8,7 @@ import ch.njol.skript.doc.Name;
 import ch.njol.skript.doc.Since;
 import ch.njol.skript.lang.EffectSection;
 import ch.njol.skript.lang.Expression;
-import ch.njol.skript.lang.SkriptParser;
+import ch.njol.skript.lang.SkriptParser.ParseResult;
 import ch.njol.skript.lang.TriggerItem;
 import ch.njol.util.Kleenean;
 import org.bukkit.event.Event;
@@ -20,13 +20,8 @@ import org.skriptlang.skriptio.SkriptIO;
 import org.skriptlang.skriptio.utility.CloseTrigger;
 import org.skriptlang.skriptio.utility.web.OutgoingRequest;
 
-import java.io.IOException;
-import java.net.HttpURLConnection;
-import java.net.MalformedURLException;
 import java.net.URI;
-import java.net.URL;
 import java.util.List;
-import java.util.concurrent.atomic.AtomicBoolean;
 
 @Name("Send Web Request")
 @Description("""
@@ -56,7 +51,7 @@ public class SecOpenRequest extends EffectSection {
     @Override
     @SuppressWarnings("unchecked")
     public boolean init(Expression<?> @NotNull [] expressions, int matchedPattern, @NotNull Kleenean kleenean,
-                        SkriptParser.@NotNull ParseResult result, @Nullable SectionNode sectionNode,
+                        @NotNull ParseResult result, @Nullable SectionNode sectionNode,
                         @Nullable List<TriggerItem> list) {
         if (!hasSection()) {
             return false;
@@ -110,27 +105,17 @@ public class SecOpenRequest extends EffectSection {
     }
 
     protected OutgoingRequest createRequest(URI uri) {
-        URL url;
-        try {
-            url = uri.toURL();
-        } catch (MalformedURLException e) {
-            SkriptIO.error(e);
+        if (!uri.isAbsolute() || uri.getHost() == null) {
+            SkriptIO.error("Invalid web request URL: " + uri);
             return null;
         }
-        OutgoingRequest request;
-        try {
-            HttpURLConnection connection = (HttpURLConnection) url.openConnection();
-            connection.setRequestMethod("GET");
-            connection.setRequestProperty("Content-Type", "text/html; charset=utf-8");
-            connection.setConnectTimeout(5000);
-            connection.setReadTimeout(5000);
-            connection.setInstanceFollowRedirects(true);
-            connection.setDoOutput(true);
-            request = new OutgoingRequest(connection, new AtomicBoolean(false));
-        } catch (IOException e) {
-            SkriptIO.error(e);
+        String scheme = uri.getScheme();
+        if (!scheme.equalsIgnoreCase("http") && !scheme.equalsIgnoreCase("https")) {
+            SkriptIO.error("Only http and https web requests are supported: " + uri);
             return null;
         }
+        OutgoingRequest request = new OutgoingRequest(uri);
+        request.setContentType("text/html; charset=utf-8");
         return request;
     }
 

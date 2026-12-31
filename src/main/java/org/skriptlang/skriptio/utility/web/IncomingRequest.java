@@ -8,21 +8,31 @@ import java.io.Closeable;
 import java.io.InputStream;
 import java.net.URI;
 
-public record IncomingRequest(HttpExchange exchange) implements Readable, Closeable, Request {
+/**
+ * An HTTP request received by a website.
+ */
+public final class IncomingRequest implements Readable, Request, Closeable {
+
+    private final HttpExchange exchange;
+    private final InputStream body;
+
+    public IncomingRequest(HttpExchange exchange) {
+        this.exchange = exchange;
+        this.body = new LimitedInputStream(exchange.getRequestBody(), WebServer.MAX_REQUEST_BODY);
+    }
+
+    public HttpExchange exchange() {
+        return exchange;
+    }
 
     @Override
     public @NotNull InputStream acquireReader() {
-        return exchange.getRequestBody();
+        return body;
     }
 
     @Override
     public URI getPath() {
         return exchange.getRequestURI();
-    }
-
-    @Override
-    public void setPath(URI path) {
-        Request.super.setPath(path);
     }
 
     @Override
@@ -36,28 +46,16 @@ public record IncomingRequest(HttpExchange exchange) implements Readable, Closea
     }
 
     @Override
-    public void setMethod(String mode) {
-        Request.super.setMethod(mode);
-    }
-
-    @Override
     public String getContentType() {
         return exchange.getRequestHeaders().getFirst("Content-Type");
     }
 
     @Override
-    public void setContentType(String type) {
-        Request.super.setContentType(type);
-    }
-
-    @Override
     public String getHeader(String header) {
+        if (header == null) {
+            return null;
+        }
         return exchange.getRequestHeaders().getFirst(header);
-    }
-
-    @Override
-    public void setHeader(String header, String type) {
-        exchange.getRequestHeaders().set(header, type);
     }
 
     @Override
