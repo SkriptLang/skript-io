@@ -10,7 +10,7 @@ import java.util.concurrent.FutureTask;
 /**
  * Runs tasks on virtual threads and tracks active tasks so they can be canceled on close.
  */
-public final class IoService implements AutoCloseable {
+public final class IoService {
 
     private final ExecutorService executor = Executors.newThreadPerTaskExecutor(
             Thread.ofVirtual().name("skript-io-", 0).factory()
@@ -38,7 +38,6 @@ public final class IoService implements AutoCloseable {
     /**
      * Cancels active tasks and shuts down the executor.
      */
-    @Override
     public void close() {
         for (Future<?> task : activeTasks) {
             task.cancel(true);

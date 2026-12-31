@@ -68,6 +68,10 @@ public class EffMoveFile extends Effect {
         if (file == null || target == null || !file.exists()) {
             return;
         }
+        if (file.toPath().toAbsolutePath().normalize().equals(SkriptIO.runtime().paths().root())) {
+            SkriptIO.error("Refusing to move the root directory.");
+            return;
+        }
         try {
             Path from = file.toPath(), to;
             if (into && !target.isDirectory()) {

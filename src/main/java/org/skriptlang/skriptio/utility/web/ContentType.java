@@ -12,7 +12,7 @@ public enum ContentType {
     AVI("avi", "video/x-msvideo"), // AVI: Audio Video Interleave
     AZW("azw", "application/vnd.amazon.ebook"), // Amazon Kindle eBook format
     BIN("bin", "application/octet-stream"), // Any kind of binary data
-    BMP("bmp", "image/bmp"), // Windows OS/2 Bitmap Graphics
+    BMP("bmp", "image/bmp"), // Bitmap image
     BZ("bz", "application/x-bzip"), // BZip archive
     BZ2("bz2", "application/x-bzip2"), // BZip2 archive
     CDA("cda", "application/x-cdf"), // CD audio

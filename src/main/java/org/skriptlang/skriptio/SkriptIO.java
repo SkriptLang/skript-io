@@ -6,12 +6,12 @@ import org.bukkit.plugin.PluginManager;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
 import org.skriptlang.skript.addon.SkriptAddon;
+import org.skriptlang.skriptio.path.ResourcePath;
 import org.skriptlang.skriptio.runtime.SkriptIORuntime;
 
 import java.io.File;
 import java.io.IOError;
 import java.net.URI;
-import java.net.URISyntaxException;
 import java.util.logging.Level;
 
 public class SkriptIO extends JavaPlugin {
@@ -30,51 +30,44 @@ public class SkriptIO extends JavaPlugin {
     }
 
     /**
-     * Returns a new File by its URI path.
-     * @param path The file path
-     * @return a new File object, or null if the path is null or empty
+     * Resolves a URI as a local file within the runtime path policy.
+     *
+     * @param path the path to resolve
+     * @return the resolved file, or null if the path is invalid or not allowed
      */
     public static File file(URI path) {
-        try {
-            if (path == null || path.getPath().isEmpty()) {
-                return null;
-            } else {
-                return new File(path.getPath());
-            }
-        } catch (IllegalArgumentException ex) {
-            SkriptIO.error(ex);
+        ResourcePath resourcePath = ResourcePath.of(path);
+        if (resourcePath == null) {
+            SkriptIO.error("Invalid path: " + path);
             return null;
         }
+        File file = runtime().paths().resolveFile(resourcePath);
+        if (file == null) {
+            SkriptIO.error("Path is not allowed: " + path);
+        }
+        return file;
     }
 
     /**
-     * Returns a new File by its URI path without logging potential errors
-     * @param path The file path
-     * @return a new File object, or null if the path is null or empty
+     * Resolves a URI as a local file within the runtime path policy without logging errors.
      */
     public static File fileNoError(URI path) {
-        try {
-            if (path == null || path.getPath().isEmpty()) {
-                return null;
-            } else {
-                return new File(path.getPath());
-            }
-        } catch (IllegalArgumentException ex) {
+        ResourcePath resourcePath = ResourcePath.of(path);
+        if (resourcePath == null) {
             return null;
         }
+        return runtime().paths().resolveFile(resourcePath);
     }
 
     /**
-     * Creates a new URI
-     * @param path The path
-     * @return a new URI object, or null if the URI is invalid
+     * Parses and normalizes a URI string.
+     *
+     * @param path the path string
+     * @return the normalized URI, or null if the string is invalid
      */
     public static URI uri(String path) {
-        try {
-            return new URI(path);
-        } catch (URISyntaxException ex) {
-            return null;
-        }
+        ResourcePath resourcePath = ResourcePath.parse(path);
+        return resourcePath == null ? null : resourcePath.uri();
     }
 
     /**

@@ -17,6 +17,7 @@ import org.skriptlang.skriptio.SkriptIO;
 
 import java.io.File;
 import java.net.URI;
+import java.nio.file.Files;
 
 @Name("Delete File/Directory")
 @Description("Deletes the folder or file at the given path.")
@@ -40,6 +41,10 @@ public class EffDeleteFile extends Effect {
         if (file == null || !file.exists()) {
             return;
         }
+        if (file.toPath().toAbsolutePath().normalize().equals(SkriptIO.runtime().paths().root())) {
+            SkriptIO.error("Refusing to delete the root directory.");
+            return;
+        }
         if (folder) {
             if (!file.isDirectory()) {
                 return;
@@ -61,7 +66,7 @@ public class EffDeleteFile extends Effect {
             return;
         }
         for (File child : files) {
-            if (child.isDirectory()) {
+            if (!Files.isSymbolicLink(child.toPath()) && child.isDirectory()) {
                 emptyDirectory(child);
             }
             if (!child.delete()) {

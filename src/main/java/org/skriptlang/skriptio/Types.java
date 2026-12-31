@@ -19,6 +19,7 @@ import org.skriptlang.skriptio.elements.file.effects.EffDeleteFile;
 import org.skriptlang.skriptio.format.ErrorInfo;
 import org.skriptlang.skriptio.format.Format;
 import org.skriptlang.skriptio.format.FormatInfo;
+import org.skriptlang.skriptio.path.ResourcePath;
 import org.skriptlang.skriptio.utility.Readable;
 import org.skriptlang.skriptio.utility.Resource;
 import org.skriptlang.skriptio.utility.Writable;
@@ -33,46 +34,29 @@ import java.net.URI;
 public class Types {
 
     public void registerPathArithmetic() {
-        Arithmetics.registerOperation(Operator.ADDITION, URI.class, String.class, (uri, string) ->
-                SkriptIO.uri(uri + string));
-        Arithmetics.registerOperation(Operator.ADDITION, URI.class, URI.class, this::add);
-        Arithmetics.registerOperation(Operator.SUBTRACTION, URI.class, URI.class, URI::relativize);
-        Arithmetics.registerOperation(Operator.DIVISION, URI.class, URI.class, this::subPath);
-    }
-
-    private URI subPath(URI base, URI child) {
-        String initial = base.toString();
-        String addendum = child.getPath().replaceAll("^\\w+://", "");
-        if (initial.endsWith("/")) {
-            while (addendum.startsWith("/")) {
-                addendum = addendum.substring(1);
-            }
-        } else if (initial.endsWith(File.separator)) { // windows patch
-            while (addendum.startsWith(File.separator)) {
-                addendum = addendum.substring(File.separator.length());
-            }
-        } else if (!addendum.startsWith("/")) {
-            addendum = '/' + addendum;
-        }
-        return SkriptIO.uri(initial + addendum);
-    }
-
-    private URI add(URI base, URI child) {
-        if (!child.isOpaque()
-                && !base.isOpaque()
-                && child.getScheme() == null
-                && child.getRawAuthority() == null
-                && child.getPath().isEmpty()
-                && child.getRawFragment() != null
-                && child.getRawQuery() == null) return base.resolve(child);
-        String initial = base.toString();
-        String addendum;
-        if (initial.endsWith("/")) // universal separator
-            addendum = child.getPath().replaceAll("^(?:\\w+://|/+)", "");
-        else if (initial.endsWith(File.separator)) // windows patch
-            addendum = child.getPath().replaceAll("^(?:\\w+://|" + File.separator + "+)", "");
-        else addendum = child.getPath().replaceAll("^\\w+://", "");
-        return SkriptIO.uri(initial + addendum);
+        Arithmetics.registerOperation(Operator.ADDITION, URI.class, String.class, (uri, string) -> {
+            ResourcePath path = ResourcePath.of(uri);
+			ResourcePath result = path.append(string);
+            return result == null ? null : result.uri();
+        });
+        Arithmetics.registerOperation(Operator.ADDITION, URI.class, URI.class, (first, second) -> {
+            ResourcePath base = ResourcePath.of(first);
+            ResourcePath child = ResourcePath.of(second);
+			ResourcePath result = base.resolve(child);
+            return result == null ? null : result.uri();
+        });
+        Arithmetics.registerOperation(Operator.SUBTRACTION, URI.class, URI.class, (first, second) -> {
+            ResourcePath base = ResourcePath.of(first);
+            ResourcePath child = ResourcePath.of(second);
+			ResourcePath result = base.relativize(child);
+            return result == null ? null : result.uri();
+        });
+        Arithmetics.registerOperation(Operator.DIVISION, URI.class, URI.class, (first, second) -> {
+            ResourcePath base = ResourcePath.of(first);
+            ResourcePath child = ResourcePath.of(second);
+			ResourcePath result = base.join(child);
+            return result == null ? null : result.uri();
+        });
     }
 
     public void registerTypes() {

@@ -14,9 +14,10 @@ import org.jetbrains.annotations.Nullable;
 import org.skriptlang.skript.registration.SyntaxInfo;
 import org.skriptlang.skript.registration.SyntaxRegistry;
 import org.skriptlang.skriptio.SkriptIO;
+import org.skriptlang.skriptio.path.ResourcePath;
 
-import java.io.File;
 import java.net.URI;
+import java.nio.file.Path;
 
 @Name("File in Directory")
 @Description("Returns a file relative to a directory.")
@@ -59,14 +60,23 @@ public class ExprFileInDirectory extends SimpleExpression<URI> {
     @Override
     protected URI @NotNull [] get(@NotNull Event event) {
         URI target = targetExpression.getSingle(event), source = sourceExpression.getSingle(event);
-        File file = SkriptIO.fileNoError(target);
-        if (source == null) {
+        if (target == null || source == null) {
             return new URI[0];
         }
-        if (source.getPath().isEmpty()) {
+        ResourcePath directory = ResourcePath.of(target);
+        ResourcePath file = ResourcePath.of(source);
+        if (directory == null || file == null) {
             return new URI[0];
         }
-        return new URI[] {new File(file, source.getPath()).toURI()};
+        ResourcePath joined = directory.join(file);
+        if (joined == null) {
+            return new URI[0];
+        }
+        Path resolved = SkriptIO.runtime().paths().resolveLocal(joined);
+        if (resolved == null) {
+            return new URI[0];
+        }
+        return new URI[] {resolved.toUri()};
     }
 
     @Override

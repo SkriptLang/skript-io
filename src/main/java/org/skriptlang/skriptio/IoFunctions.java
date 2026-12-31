@@ -2,12 +2,13 @@ package org.skriptlang.skriptio;
 
 import ch.njol.skript.lang.function.Functions;
 import ch.njol.skript.registrations.Classes;
+import org.jetbrains.annotations.Nullable;
 import org.skriptlang.skript.addon.SkriptAddon;
 import org.skriptlang.skript.common.function.DefaultFunction;
+import org.skriptlang.skriptio.path.ResourcePath;
 
 import java.io.File;
 import java.net.URI;
-import java.net.URISyntaxException;
 import java.net.URL;
 import java.nio.file.Path;
 
@@ -29,23 +30,7 @@ public class IoFunctions {
                 )
                 .since("1.0.0")
                 .parameter("path", Object.class)
-                .build(args -> {
-                    Object object = args.get("path");
-                    if (object == null) {
-                        return null;
-                    }
-                    try {
-                        return switch (object) {
-                            case URI uri -> uri;
-                            case URL url -> url.toURI();
-                            case File file -> file.toURI();
-                            case Path path -> path.toUri();
-                            default -> SkriptIO.uri(Classes.toString(object));
-                        };
-                    } catch (URISyntaxException | IllegalArgumentException ex) {
-                        return null;
-                    }
-                }));
+                .build(args -> pathOf(args.get("path"))));
 
         Functions.register(DefaultFunction.builder(addon, "joinPaths", URI.class)
                 .description("Joins multiple parts into a single file/resource path.")
@@ -71,21 +56,45 @@ public class IoFunctions {
                     Object[] paths = args.get("paths");
                     StringBuilder builder = new StringBuilder();
                     for (Object object : paths) {
+                        if (object == null) {
+                            continue;
+                        }
                         String part;
                         if (object instanceof URI uri) {
                             part = uri.getPath();
                         } else {
                             part = Classes.toString(object);
                         }
-
-                        if (part.startsWith("/") && !builder.isEmpty() && builder.charAt(builder.length() - 1) == '/') {
-                            builder.append(part.substring(1));
-                        } else {
-                            builder.append(part);
+                        if (part == null || part.isEmpty()) {
+                            continue;
                         }
+                        if (!builder.isEmpty() && part.startsWith("/") && builder.charAt(builder.length() - 1) == '/') {
+                            part = part.substring(1);
+                        }
+                        builder.append(part);
                     }
-                    return SkriptIO.uri(builder.toString());
+                    ResourcePath result = ResourcePath.parse(builder.toString());
+                    return result == null ? null : result.uri();
                 }));
+    }
+
+    private static @Nullable URI pathOf(@Nullable Object object) {
+        if (object == null) {
+            return null;
+        }
+        ResourcePath path;
+        if (object instanceof URI uri) {
+            path = ResourcePath.of(uri);
+        } else if (object instanceof URL url) {
+            path = ResourcePath.parse(url.toString());
+        } else if (object instanceof File file) {
+            path = ResourcePath.of(file);
+        } else if (object instanceof Path filePath) {
+            path = ResourcePath.of(filePath);
+        } else {
+            path = ResourcePath.parse(Classes.toString(object));
+        }
+        return path == null ? null : path.uri();
     }
 
 }

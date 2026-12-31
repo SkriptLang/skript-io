@@ -14,6 +14,7 @@ import org.jetbrains.annotations.Nullable;
 import org.skriptlang.skript.registration.SyntaxInfo;
 import org.skriptlang.skript.registration.SyntaxRegistry;
 import org.skriptlang.skriptio.SkriptIO;
+import org.skriptlang.skriptio.path.ResourcePath;
 
 import java.io.File;
 import java.io.IOException;
@@ -49,16 +50,22 @@ public class EffRenameFile extends Effect {
     protected void execute(@NotNull Event event) {
         URI uri = pathExpression.getSingle(event);
         String name = stringExpression.getSingle(event);
-        if (uri == null || name == null || name.isBlank()) {
+        if (uri == null || name == null || name.isBlank()
+                || name.indexOf('/') >= 0 || name.indexOf(File.separatorChar) >= 0
+                || name.equals(".") || name.equals("..")) {
             return;
         }
         File file = SkriptIO.file(uri);
         if (file == null || file.isDirectory()) {
             return;
         }
+        Path target = SkriptIO.runtime().paths().resolveLocal(ResourcePath.of(file.toPath().resolveSibling(name)));
+        if (target == null) {
+            SkriptIO.error("Rename target is not allowed: " + name);
+            return;
+        }
         try {
-            Path from = file.toPath();
-            Files.move(from, from.resolveSibling(name));
+            Files.move(file.toPath(), target);
         } catch (IOException ex) {
             SkriptIO.error(ex);
         }
