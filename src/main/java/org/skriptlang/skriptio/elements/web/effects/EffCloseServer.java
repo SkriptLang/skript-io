@@ -8,6 +8,7 @@ import ch.njol.skript.doc.Since;
 import ch.njol.skript.lang.Effect;
 import ch.njol.skript.lang.Expression;
 import ch.njol.skript.lang.SkriptParser.ParseResult;
+import ch.njol.skript.lang.SyntaxStringBuilder;
 import ch.njol.util.Kleenean;
 import org.bukkit.event.Event;
 import org.jetbrains.annotations.NotNull;
@@ -121,9 +122,11 @@ public class EffCloseServer extends Effect {
         if (current) {
             return "close the current website";
         }
-        return "close the website"
-            + (pathExpression != null ? "at " + pathExpression.toString(event, debug) : "")
-            + (portExpression != null ? "with port " + portExpression.toString(event, debug) : "");
+        return new SyntaxStringBuilder(event, debug)
+                .append("close the website")
+                .appendIf(pathExpression != null, "at", pathExpression)
+                .appendIf(portExpression != null, "with port", portExpression)
+                .toString();
     }
 
 }

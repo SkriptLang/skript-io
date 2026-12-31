@@ -7,6 +7,7 @@ import ch.njol.skript.doc.Since;
 import ch.njol.skript.lang.Effect;
 import ch.njol.skript.lang.Expression;
 import ch.njol.skript.lang.SkriptParser.ParseResult;
+import ch.njol.skript.lang.SyntaxStringBuilder;
 import ch.njol.util.Kleenean;
 import org.bukkit.event.Event;
 import org.jetbrains.annotations.NotNull;
@@ -73,7 +74,9 @@ public class EffRenameFile extends Effect {
 
     @Override
     public @NotNull String toString(@Nullable Event event, boolean debug) {
-        return "rename file " + pathExpression.toString(event, debug) + " to " + stringExpression.toString(event, debug);
+        return new SyntaxStringBuilder(event, debug)
+                .append("rename file", pathExpression, "to", stringExpression)
+                .toString();
     }
 
 }

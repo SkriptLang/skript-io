@@ -7,6 +7,7 @@ import ch.njol.skript.doc.Since;
 import ch.njol.skript.lang.Effect;
 import ch.njol.skript.lang.Expression;
 import ch.njol.skript.lang.SkriptParser.ParseResult;
+import ch.njol.skript.lang.SyntaxStringBuilder;
 import ch.njol.util.Kleenean;
 import org.bukkit.event.Event;
 import org.jetbrains.annotations.NotNull;
@@ -94,9 +95,9 @@ public class EffMoveFile extends Effect {
 
     @Override
     public @NotNull String toString(@Nullable Event event, boolean debug) {
-        String into = this.into ? " into " : " to ";
-        String type = folder ? "move folder " : "move file ";
-        return type + pathExpression.toString(event, debug) + into + targetExpression.toString(event, debug);
+        return new SyntaxStringBuilder(event, debug)
+                .append(folder ? "move folder" : "move file", pathExpression, into ? "into" : "to", targetExpression)
+                .toString();
     }
 
 }

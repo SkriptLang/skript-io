@@ -87,8 +87,9 @@ public class EffReverseIndexedSet extends Effect {
 
     @Override
     public @NotNull String toString(@Nullable Event event, boolean debug) {
-        return "set the " + classInfo.getCodeName() + " contents of " +
-            targetExpression.toString(event, debug) + " to " + source.toString(event, debug);
+        return new SyntaxStringBuilder(event, debug)
+                .append("set the", classInfo.getCodeName(), "contents of", targetExpression, "to", source)
+                .toString();
     }
 
 }

@@ -9,6 +9,7 @@ import ch.njol.skript.doc.Since;
 import ch.njol.skript.lang.EffectSection;
 import ch.njol.skript.lang.Expression;
 import ch.njol.skript.lang.SkriptParser.ParseResult;
+import ch.njol.skript.lang.SyntaxStringBuilder;
 import ch.njol.skript.lang.TriggerItem;
 import ch.njol.util.Kleenean;
 import org.bukkit.event.Event;
@@ -121,7 +122,9 @@ public class SecOpenRequest extends EffectSection {
 
     @Override
     public @NotNull String toString(@Nullable Event event, boolean debug) {
-        return "open web request to " + pathExpression.toString(event, debug);
+        return new SyntaxStringBuilder(event, debug)
+                .append("open web request to", pathExpression)
+                .toString();
     }
 
 }

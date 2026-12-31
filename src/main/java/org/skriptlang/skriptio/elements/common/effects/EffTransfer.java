@@ -7,6 +7,7 @@ import ch.njol.skript.doc.Since;
 import ch.njol.skript.lang.Effect;
 import ch.njol.skript.lang.Expression;
 import ch.njol.skript.lang.SkriptParser.ParseResult;
+import ch.njol.skript.lang.SyntaxStringBuilder;
 import ch.njol.util.Kleenean;
 import org.bukkit.event.Event;
 import org.jetbrains.annotations.NotNull;
@@ -81,8 +82,10 @@ public class EffTransfer extends Effect {
 
     @Override
     public @NotNull String toString(@Nullable Event event, boolean debug) {
-        String part = path ? pathExpression.toString(event, debug) : sourceExpression.toString(event, debug);
-        return "transfer " + part + " to " + targetExpression.toString(event, debug);
+        Object part = path ? pathExpression : sourceExpression;
+        return new SyntaxStringBuilder(event, debug)
+                .append("transfer", part, "to", targetExpression)
+                .toString();
     }
 
 }

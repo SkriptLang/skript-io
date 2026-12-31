@@ -161,10 +161,11 @@ public class EffSecCatch extends EffectSection {
 
     @Override
     public @NotNull String toString(Event event, boolean debug) {
-        if (info != null) {
-            return "catch " + info.toString(event, debug) + " in " + catcher.toString(event, debug);
-        }
-        return "catch " + catcher.toString(event, debug);
+        return new SyntaxStringBuilder(event, debug)
+                .append("catch")
+                .appendIf(info != null, info)
+                .append("in", catcher)
+                .toString();
     }
 
 }

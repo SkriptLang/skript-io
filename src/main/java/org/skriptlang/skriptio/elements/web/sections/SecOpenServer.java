@@ -150,9 +150,11 @@ public class SecOpenServer extends EffectSection {
 
     @Override
     public @NotNull String toString(@Nullable Event event, boolean debug) {
-        return "open a website"
-            + (pathExpression != null ? " for " + pathExpression.toString(event, debug) : "")
-            + (portExpression != null ? " with port " + portExpression.toString(event, debug) : "");
+        return new SyntaxStringBuilder(event, debug)
+                .append("open a website")
+                .appendIf(pathExpression != null, "for", pathExpression)
+                .appendIf(portExpression != null, "with port", portExpression)
+                .toString();
     }
 
     private boolean validatePath(URI path) {

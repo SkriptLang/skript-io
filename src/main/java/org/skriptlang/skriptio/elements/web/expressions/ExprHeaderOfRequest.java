@@ -8,6 +8,7 @@ import ch.njol.skript.doc.Since;
 import ch.njol.skript.expressions.base.PropertyExpression;
 import ch.njol.skript.lang.Expression;
 import ch.njol.skript.lang.SkriptParser.ParseResult;
+import ch.njol.skript.lang.SyntaxStringBuilder;
 import ch.njol.skript.lang.util.SimpleExpression;
 import ch.njol.util.Kleenean;
 import ch.njol.util.coll.CollectionUtils;
@@ -105,7 +106,9 @@ public class ExprHeaderOfRequest extends SimpleExpression<String> {
 
     @Override
     public @NotNull String toString(@Nullable Event event, boolean debug) {
-        return "the " + headerExpression.toString(event, debug) + " of " + requestExpression.toString(event, debug);
+        return new SyntaxStringBuilder(event, debug)
+                .append("the", headerExpression, "of", requestExpression)
+                .toString();
     }
 
 }

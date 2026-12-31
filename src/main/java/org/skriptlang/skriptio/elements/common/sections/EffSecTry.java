@@ -176,10 +176,10 @@ public class EffSecTry extends EffectSection {
 
     @Override
     public @NotNull String toString(Event event, boolean debug) {
-        if (effect != null) {
-            return "try to " + effect.toString(event, debug);
-        }
-        return "try";
+        return new SyntaxStringBuilder(event, debug)
+                .append("try")
+                .appendIf(effect != null, "to", effect)
+                .toString();
     }
 
 }

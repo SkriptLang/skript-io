@@ -8,6 +8,7 @@ import ch.njol.skript.doc.Name;
 import ch.njol.skript.doc.Since;
 import ch.njol.skript.lang.Expression;
 import ch.njol.skript.lang.SkriptParser.ParseResult;
+import ch.njol.skript.lang.SyntaxStringBuilder;
 import ch.njol.skript.lang.util.SimpleExpression;
 import ch.njol.util.Kleenean;
 import ch.njol.util.coll.CollectionUtils;
@@ -127,10 +128,10 @@ public class ExprStatusCode extends SimpleExpression<Number> {
 
     @Override
     public @NotNull String toString(@Nullable Event event, boolean debug) {
-        if (response != null) {
-            return "the status code of " + response.toString(event, debug);
-        }
-        return "the status code";
+        return new SyntaxStringBuilder(event, debug)
+                .append("the status code")
+                .appendIf(response != null, "of", response)
+                .toString();
     }
 
 }

@@ -6,6 +6,7 @@ import ch.njol.skript.doc.Name;
 import ch.njol.skript.doc.Since;
 import ch.njol.skript.lang.Expression;
 import ch.njol.skript.lang.SkriptParser.ParseResult;
+import ch.njol.skript.lang.SyntaxStringBuilder;
 import ch.njol.skript.lang.util.SimpleExpression;
 import ch.njol.util.Kleenean;
 import org.bukkit.event.Event;
@@ -81,8 +82,9 @@ public class ExprFileInDirectory extends SimpleExpression<URI> {
 
     @Override
     public @NotNull String toString(@Nullable Event event, boolean debug) {
-        return "file " + sourceExpression.toString(event, debug)
-                + " in directory " + targetExpression.toString(event, debug);
+        return new SyntaxStringBuilder(event, debug)
+                .append("file", sourceExpression, "in directory", targetExpression)
+                .toString();
     }
 
 }

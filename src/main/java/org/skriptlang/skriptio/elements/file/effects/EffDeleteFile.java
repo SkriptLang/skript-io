@@ -7,6 +7,7 @@ import ch.njol.skript.doc.Since;
 import ch.njol.skript.lang.Effect;
 import ch.njol.skript.lang.Expression;
 import ch.njol.skript.lang.SkriptParser.ParseResult;
+import ch.njol.skript.lang.SyntaxStringBuilder;
 import ch.njol.util.Kleenean;
 import org.bukkit.event.Event;
 import org.jetbrains.annotations.NotNull;
@@ -97,10 +98,10 @@ public class EffDeleteFile extends Effect {
 
     @Override
     public @NotNull String toString(@Nullable Event event, boolean debug) {
-        return (recursive ? "recursively " : "")
-                + "delete "
-                + (folder ? "folder " : "file ")
-                + pathExpression.toString(event, debug);
+        return new SyntaxStringBuilder(event, debug)
+                .appendIf(recursive, "recursively")
+                .append("delete", folder ? "folder" : "file", pathExpression)
+                .toString();
     }
 
 }

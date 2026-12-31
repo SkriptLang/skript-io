@@ -7,6 +7,7 @@ import ch.njol.skript.doc.Since;
 import ch.njol.skript.lang.Condition;
 import ch.njol.skript.lang.Expression;
 import ch.njol.skript.lang.SkriptParser.ParseResult;
+import ch.njol.skript.lang.SyntaxStringBuilder;
 import ch.njol.util.Kleenean;
 import org.bukkit.event.Event;
 import org.jetbrains.annotations.NotNull;
@@ -68,12 +69,14 @@ public class CondFileExists extends Condition {
     @NotNull
     public String toString(@Nullable Event e, boolean debug) {
         String what = switch (mode) {
-            case FILE -> "files ";
-            case FOLDER -> "folders ";
-            default -> "paths ";
+            case FILE -> "files";
+            case FOLDER -> "folders";
+            default -> "paths";
         };
-        String exists = isNegated() ? " do not exist" : " exist";
-        return what + uriExpression.toString(e, debug) + exists;
+        String exists = isNegated() ? "do not exist" : "exist";
+        return new SyntaxStringBuilder(e, debug)
+                .append(what, uriExpression, exists)
+                .toString();
     }
 
 }

@@ -9,6 +9,7 @@ import ch.njol.skript.lang.Effect;
 import ch.njol.skript.lang.Expression;
 import ch.njol.skript.lang.Literal;
 import ch.njol.skript.lang.SkriptParser.ParseResult;
+import ch.njol.skript.lang.SyntaxStringBuilder;
 import ch.njol.util.Kleenean;
 import org.bukkit.event.Event;
 import org.jetbrains.annotations.NotNull;
@@ -79,10 +80,10 @@ public class EffThrow extends Effect {
 
     @Override
     public @NotNull String toString(Event event, boolean debug) {
-        if (hasMessage) {
-            return "throw an " + errorType.toString(event, debug) + " with message " + message.toString(event, debug);
-        }
-        return "throw an " + errorType.toString(event, debug);
+        return new SyntaxStringBuilder(event, debug)
+                .append("throw an", errorType)
+                .appendIf(hasMessage, "with message", message)
+                .toString();
     }
 
 }
