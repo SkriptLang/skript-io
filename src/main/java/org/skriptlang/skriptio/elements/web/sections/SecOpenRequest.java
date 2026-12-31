@@ -1,10 +1,11 @@
 package org.skriptlang.skriptio.elements.web.sections;
 
-import org.skriptlang.skript.registration.SyntaxRegistry;
-import org.skriptlang.skript.registration.SyntaxInfo;
 import ch.njol.skript.Skript;
 import ch.njol.skript.config.SectionNode;
-import ch.njol.skript.doc.*;
+import ch.njol.skript.doc.Description;
+import ch.njol.skript.doc.Example;
+import ch.njol.skript.doc.Name;
+import ch.njol.skript.doc.Since;
 import ch.njol.skript.lang.EffectSection;
 import ch.njol.skript.lang.Expression;
 import ch.njol.skript.lang.SkriptParser;
@@ -13,20 +14,19 @@ import ch.njol.util.Kleenean;
 import org.bukkit.event.Event;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.skriptlang.skript.registration.SyntaxInfo;
+import org.skriptlang.skript.registration.SyntaxRegistry;
 import org.skriptlang.skriptio.SkriptIO;
 import org.skriptlang.skriptio.elements.web.effects.EffAcceptResponse;
 import org.skriptlang.skriptio.utility.CloseTrigger;
 import org.skriptlang.skriptio.utility.web.OutgoingRequest;
+
 import java.io.IOException;
 import java.net.HttpURLConnection;
 import java.net.MalformedURLException;
 import java.net.URI;
 import java.net.URL;
-import java.util.Collections;
-import java.util.List;
-import java.util.Map;
-import java.util.Stack;
-import java.util.WeakHashMap;
+import java.util.*;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 @Name("Send Web Request")
@@ -46,6 +46,11 @@ import java.util.concurrent.atomic.AtomicBoolean;
         """)
 @Since("1.0.0")
 public class SecOpenRequest extends EffectSection {
+
+    public static void register(SyntaxRegistry registry) {
+        registry.register(SyntaxRegistry.SECTION, SyntaxInfo.simple(SecOpenRequest.class, SecOpenRequest::new,
+                "(open|send) ([a] web|[an] http) request [to] %path%"));
+    }
 
     private static final Map<Event, Stack<OutgoingRequest>> requestMap = Collections.synchronizedMap(new WeakHashMap<>());
 
@@ -170,11 +175,6 @@ public class SecOpenRequest extends EffectSection {
     @Override
     public @NotNull String toString(@Nullable Event event, boolean debug) {
         return "open web request to " + pathExpression.toString(event, debug);
-    }
-
-    public static void register(SyntaxRegistry registry) {
-        registry.register(SyntaxRegistry.SECTION, SyntaxInfo.simple(SecOpenRequest.class, SecOpenRequest::new,
-                "(open|send) ([a] web|[an] http) request [to] %path%"));
     }
 
 }

@@ -3,10 +3,15 @@ package org.skriptlang.skriptio;
 import org.skriptlang.skript.addon.AddonModule;
 import org.skriptlang.skript.addon.HierarchicalAddonModule;
 import org.skriptlang.skript.addon.SkriptAddon;
-import org.skriptlang.skriptio.elements.file.conditions.*;
-import org.skriptlang.skriptio.elements.file.effects.*;
+import org.skriptlang.skriptio.elements.file.conditions.CondFileExists;
+import org.skriptlang.skriptio.elements.file.effects.EffCreateDirectory;
+import org.skriptlang.skriptio.elements.file.effects.EffDeleteFile;
+import org.skriptlang.skriptio.elements.file.effects.EffMoveFile;
+import org.skriptlang.skriptio.elements.file.effects.EffRenameFile;
 import org.skriptlang.skriptio.elements.file.expressions.*;
-import org.skriptlang.skriptio.elements.file.sections.*;
+import org.skriptlang.skriptio.elements.file.sections.SecCreateFile;
+import org.skriptlang.skriptio.elements.file.sections.SecEditFile;
+import org.skriptlang.skriptio.elements.file.sections.SecReadFile;
 
 public final class FileModule extends HierarchicalAddonModule {
 

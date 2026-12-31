@@ -1,10 +1,11 @@
 package org.skriptlang.skriptio.elements.web.expressions;
 
-import org.skriptlang.skript.registration.SyntaxRegistry;
-import org.skriptlang.skript.registration.SyntaxInfo;
 import ch.njol.skript.Skript;
 import ch.njol.skript.classes.Changer;
-import ch.njol.skript.doc.*;
+import ch.njol.skript.doc.Description;
+import ch.njol.skript.doc.Example;
+import ch.njol.skript.doc.Name;
+import ch.njol.skript.doc.Since;
 import ch.njol.skript.lang.Expression;
 import ch.njol.skript.lang.SkriptParser;
 import ch.njol.skript.lang.util.SimpleExpression;
@@ -12,7 +13,8 @@ import ch.njol.util.Kleenean;
 import org.bukkit.event.Event;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import org.skriptlang.skriptio.SkriptIO;
+import org.skriptlang.skript.registration.SyntaxInfo;
+import org.skriptlang.skript.registration.SyntaxRegistry;
 import org.skriptlang.skriptio.event.VisitWebsiteEvent;
 import org.skriptlang.skriptio.utility.web.WebServer;
 
@@ -24,6 +26,17 @@ import org.skriptlang.skriptio.utility.web.WebServer;
     """)
 @Since("1.0.0")
 public class ExprCurrentWebsite extends SimpleExpression<WebServer> {
+
+    public static void register(SyntaxRegistry registry) {
+        registry.register(SyntaxRegistry.EXPRESSION, SyntaxInfo.Expression.builder(ExprCurrentWebsite.class, WebServer.class)
+                .supplier(ExprCurrentWebsite::new)
+                .priority(SyntaxInfo.SIMPLE)
+                .addPatterns(
+                        "[the] [current] web[ ]site",
+                        "[the] [current] web[ ]server",
+                        "[the] [current] http server")
+                .build());
+    }
 
     @Override
     public boolean init(Expression<?> @NotNull [] expressions, int matchedPattern, @NotNull Kleenean isDelayed,
@@ -61,17 +74,6 @@ public class ExprCurrentWebsite extends SimpleExpression<WebServer> {
     @Override
     public @NotNull String toString(@Nullable Event event, boolean debug) {
         return "the website";
-    }
-
-    public static void register(SyntaxRegistry registry) {
-        registry.register(SyntaxRegistry.EXPRESSION, SyntaxInfo.Expression.builder(ExprCurrentWebsite.class, WebServer.class)
-                .supplier(ExprCurrentWebsite::new)
-                .priority(SyntaxInfo.SIMPLE)
-                .addPatterns(
-                        "[the] [current] web[ ]site",
-                        "[the] [current] web[ ]server",
-                        "[the] [current] http server")
-                .build());
     }
 
 }

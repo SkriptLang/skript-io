@@ -2,7 +2,10 @@ package org.skriptlang.skriptio.elements.web.sections;
 
 import ch.njol.skript.Skript;
 import ch.njol.skript.config.SectionNode;
-import ch.njol.skript.doc.*;
+import ch.njol.skript.doc.Description;
+import ch.njol.skript.doc.Example;
+import ch.njol.skript.doc.Name;
+import ch.njol.skript.doc.Since;
 import ch.njol.skript.effects.Delay;
 import ch.njol.skript.lang.EffectSection;
 import ch.njol.skript.lang.Expression;
@@ -19,12 +22,9 @@ import org.skriptlang.skriptio.utility.CloseTrigger;
 import org.skriptlang.skriptio.utility.Readable;
 import org.skriptlang.skriptio.utility.web.IncomingResponse;
 import org.skriptlang.skriptio.utility.web.OutgoingRequest;
+
 import java.io.IOException;
-import java.util.Collections;
-import java.util.List;
-import java.util.Map;
-import java.util.Stack;
-import java.util.WeakHashMap;
+import java.util.*;
 
 @Name("Expect Response")
 @Description("""

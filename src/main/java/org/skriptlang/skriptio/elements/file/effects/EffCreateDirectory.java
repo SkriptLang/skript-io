@@ -1,9 +1,9 @@
 package org.skriptlang.skriptio.elements.file.effects;
 
-import org.skriptlang.skript.registration.SyntaxRegistry;
-import org.skriptlang.skript.registration.SyntaxInfo;
-import ch.njol.skript.Skript;
-import ch.njol.skript.doc.*;
+import ch.njol.skript.doc.Description;
+import ch.njol.skript.doc.Example;
+import ch.njol.skript.doc.Name;
+import ch.njol.skript.doc.Since;
 import ch.njol.skript.lang.Effect;
 import ch.njol.skript.lang.Expression;
 import ch.njol.skript.lang.SkriptParser;
@@ -11,7 +11,10 @@ import ch.njol.util.Kleenean;
 import org.bukkit.event.Event;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.skriptlang.skript.registration.SyntaxInfo;
+import org.skriptlang.skript.registration.SyntaxRegistry;
 import org.skriptlang.skriptio.SkriptIO;
+
 import java.io.File;
 import java.net.URI;
 
@@ -20,6 +23,12 @@ import java.net.URI;
 @Example("create a new folder ./test/")
 @Since("1.0.0")
 public class EffCreateDirectory extends Effect {
+
+    public static void register(SyntaxRegistry registry) {
+        registry.register(SyntaxRegistry.EFFECT, SyntaxInfo.simple(EffCreateDirectory.class, EffCreateDirectory::new,
+                "(create|make) [a] [new] folder [at] %path%",
+                "(create|make) [a] [new] directory [at] %path%"));
+    }
 
     private Expression<URI> pathExpression;
 
@@ -51,12 +60,6 @@ public class EffCreateDirectory extends Effect {
     @Override
     public @NotNull String toString(@Nullable Event event, boolean debug) {
         return "create directory " + pathExpression.toString(event, debug);
-    }
-
-    public static void register(SyntaxRegistry registry) {
-        registry.register(SyntaxRegistry.EFFECT, SyntaxInfo.simple(EffCreateDirectory.class, EffCreateDirectory::new,
-                "(create|make) [a] [new] folder [at] %path%",
-                "(create|make) [a] [new] directory [at] %path%"));
     }
 
 }

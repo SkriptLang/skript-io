@@ -1,18 +1,23 @@
 package org.skriptlang.skriptio.elements.web.effects;
 
-import org.skriptlang.skript.registration.SyntaxRegistry;
-import org.skriptlang.skript.registration.SyntaxInfo;
-import ch.njol.skript.Skript;
-import ch.njol.skript.doc.*;
-import ch.njol.skript.lang.*;
+import ch.njol.skript.doc.Description;
+import ch.njol.skript.doc.Example;
+import ch.njol.skript.doc.Name;
+import ch.njol.skript.doc.Since;
+import ch.njol.skript.lang.Effect;
+import ch.njol.skript.lang.Expression;
+import ch.njol.skript.lang.SkriptParser;
 import ch.njol.util.Kleenean;
 import org.bukkit.event.Event;
 import org.jetbrains.annotations.NotNull;
+import org.skriptlang.skript.registration.SyntaxInfo;
+import org.skriptlang.skript.registration.SyntaxRegistry;
 import org.skriptlang.skriptio.SkriptIO;
 import org.skriptlang.skriptio.elements.web.sections.SecOpenRequest;
 import org.skriptlang.skriptio.utility.Readable;
 import org.skriptlang.skriptio.utility.web.IncomingResponse;
 import org.skriptlang.skriptio.utility.web.OutgoingRequest;
+
 import java.io.IOException;
 import java.util.Collections;
 import java.util.Map;
@@ -40,6 +45,14 @@ import java.util.WeakHashMap;
     """)
 @Since("1.0.0")
 public class EffAcceptResponse extends Effect {
+
+    public static void register(SyntaxRegistry registry) {
+        registry.register(SyntaxRegistry.EFFECT, SyntaxInfo.simple(EffAcceptResponse.class, EffAcceptResponse::new,
+                "accept [the|a] response",
+                "expect [the|a] response",
+                "await [the|a] response",
+                "wait for [the|a] response"));
+    }
 
     private static final Map<Event, Stack<IncomingResponse>> responseMap = Collections.synchronizedMap(new WeakHashMap<>());
 
@@ -104,14 +117,6 @@ public class EffAcceptResponse extends Effect {
             }
         }
         response.close();
-    }
-
-    public static void register(SyntaxRegistry registry) {
-        registry.register(SyntaxRegistry.EFFECT, SyntaxInfo.simple(EffAcceptResponse.class, EffAcceptResponse::new,
-                "accept [the|a] response",
-                "expect [the|a] response",
-                "await [the|a] response",
-                "wait for [the|a] response"));
     }
 
 }

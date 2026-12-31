@@ -1,7 +1,5 @@
 package org.skriptlang.skriptio.elements.common.sections;
 
-import org.skriptlang.skript.registration.SyntaxRegistry;
-import org.skriptlang.skript.registration.SyntaxInfo;
 import ch.njol.skript.Skript;
 import ch.njol.skript.config.SectionNode;
 import ch.njol.skript.doc.Description;
@@ -9,11 +7,7 @@ import ch.njol.skript.doc.Example;
 import ch.njol.skript.doc.Name;
 import ch.njol.skript.doc.Since;
 import ch.njol.skript.effects.Delay;
-import ch.njol.skript.lang.EffectSection;
-import ch.njol.skript.lang.Expression;
-import ch.njol.skript.lang.SkriptParser;
-import ch.njol.skript.lang.Trigger;
-import ch.njol.skript.lang.TriggerItem;
+import ch.njol.skript.lang.*;
 import ch.njol.skript.lang.util.SectionUtils;
 import ch.njol.skript.variables.Variables;
 import ch.njol.util.Kleenean;
@@ -21,8 +15,11 @@ import org.bukkit.Bukkit;
 import org.bukkit.event.Event;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.skriptlang.skript.registration.SyntaxInfo;
+import org.skriptlang.skript.registration.SyntaxRegistry;
 import org.skriptlang.skriptio.SkriptIO;
 import org.skriptlang.skriptio.event.IoThreadEvent;
+
 import java.util.List;
 
 @Name("Run on IO Thread")
@@ -41,6 +38,12 @@ import java.util.List;
     """)
 @Since("1.0.0")
 public class SecRunOnIoThread extends EffectSection {
+
+    public static void register(SyntaxRegistry registry) {
+        registry.register(SyntaxRegistry.SECTION, SyntaxInfo.simple(SecRunOnIoThread.class, SecRunOnIoThread::new,
+                "run on [the] io thread",
+                "run on [the] io thread and wait"));
+    }
 
     private boolean wait;
     private Trigger trigger;
@@ -119,12 +122,6 @@ public class SecRunOnIoThread extends EffectSection {
     @Override
     public @NotNull String toString(@Nullable Event event, boolean debug) {
         return "run on io thread" + (wait ? " and wait" : "");
-    }
-
-    public static void register(SyntaxRegistry registry) {
-        registry.register(SyntaxRegistry.SECTION, SyntaxInfo.simple(SecRunOnIoThread.class, SecRunOnIoThread::new,
-                "run on [the] io thread",
-                "run on [the] io thread and wait"));
     }
 
 }

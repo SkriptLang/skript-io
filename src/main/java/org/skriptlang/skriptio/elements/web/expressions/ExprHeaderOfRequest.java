@@ -1,11 +1,11 @@
 package org.skriptlang.skriptio.elements.web.expressions;
 
-import ch.njol.skript.expressions.base.PropertyExpression;
-import org.skriptlang.skript.registration.SyntaxRegistry;
-import org.skriptlang.skript.registration.SyntaxInfo;
-import ch.njol.skript.Skript;
 import ch.njol.skript.classes.Changer;
-import ch.njol.skript.doc.*;
+import ch.njol.skript.doc.Description;
+import ch.njol.skript.doc.Example;
+import ch.njol.skript.doc.Name;
+import ch.njol.skript.doc.Since;
+import ch.njol.skript.expressions.base.PropertyExpression;
 import ch.njol.skript.lang.Expression;
 import ch.njol.skript.lang.SkriptParser;
 import ch.njol.skript.lang.util.SimpleExpression;
@@ -14,7 +14,8 @@ import ch.njol.util.coll.CollectionUtils;
 import org.bukkit.event.Event;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import org.skriptlang.skriptio.SkriptIO;
+import org.skriptlang.skript.registration.SyntaxInfo;
+import org.skriptlang.skript.registration.SyntaxRegistry;
 import org.skriptlang.skriptio.utility.web.Transaction;
 
 @Name("Header of Request")
@@ -30,6 +31,16 @@ import org.skriptlang.skriptio.utility.web.Transaction;
     """)
 @Since("1.0.0")
 public class ExprHeaderOfRequest extends SimpleExpression<String> {
+
+    public static void register(SyntaxRegistry registry) {
+        registry.register(SyntaxRegistry.EXPRESSION, SyntaxInfo.Expression.builder(ExprHeaderOfRequest.class, String.class)
+                .supplier(ExprHeaderOfRequest::new)
+                .priority(PropertyExpression.DEFAULT_PRIORITY)
+                .addPatterns(
+                        "[the] %string% header of %transaction%",
+                        "%transaction%'[s] %string% header")
+                .build());
+    }
 
     private Expression<Transaction> requestExpression;
     private Expression<String> headerExpression;
@@ -89,16 +100,6 @@ public class ExprHeaderOfRequest extends SimpleExpression<String> {
     @Override
     public @NotNull String toString(@Nullable Event event, boolean debug) {
         return "the " + headerExpression.toString(event, debug) + " of " + requestExpression.toString(event, debug);
-    }
-
-    public static void register(SyntaxRegistry registry) {
-        registry.register(SyntaxRegistry.EXPRESSION, SyntaxInfo.Expression.builder(ExprHeaderOfRequest.class, String.class)
-                .supplier(ExprHeaderOfRequest::new)
-                .priority(PropertyExpression.DEFAULT_PRIORITY)
-                .addPatterns(
-                        "[the] %string% header of %transaction%",
-                        "%transaction%'[s] %string% header")
-                .build());
     }
 
 }

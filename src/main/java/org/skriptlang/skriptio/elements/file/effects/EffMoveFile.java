@@ -1,9 +1,9 @@
 package org.skriptlang.skriptio.elements.file.effects;
 
-import org.skriptlang.skript.registration.SyntaxRegistry;
-import org.skriptlang.skript.registration.SyntaxInfo;
-import ch.njol.skript.Skript;
-import ch.njol.skript.doc.*;
+import ch.njol.skript.doc.Description;
+import ch.njol.skript.doc.Example;
+import ch.njol.skript.doc.Name;
+import ch.njol.skript.doc.Since;
 import ch.njol.skript.lang.Effect;
 import ch.njol.skript.lang.Expression;
 import ch.njol.skript.lang.SkriptParser;
@@ -11,7 +11,10 @@ import ch.njol.util.Kleenean;
 import org.bukkit.event.Event;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.skriptlang.skript.registration.SyntaxInfo;
+import org.skriptlang.skript.registration.SyntaxRegistry;
 import org.skriptlang.skriptio.SkriptIO;
+
 import java.io.File;
 import java.io.IOException;
 import java.net.URI;
@@ -32,6 +35,12 @@ import java.nio.file.StandardCopyOption;
 @Example("move folder ./example/ into ./config/")
 @Since("1.0.0")
 public class EffMoveFile extends Effect {
+
+    public static void register(SyntaxRegistry registry) {
+        registry.register(SyntaxRegistry.EFFECT, SyntaxInfo.simple(EffMoveFile.class, EffMoveFile::new,
+                "move [the] file [at] %path% [into:in]to %path%",
+                "move [the] (folder|directory) [at] %path% [into:in]to %path%"));
+    }
 
     private boolean folder;
     private boolean into;
@@ -84,12 +93,6 @@ public class EffMoveFile extends Effect {
         String into = this.into ? " into " : " to ";
         String type = folder ? "move folder " : "move file ";
         return type + pathExpression.toString(event, debug) + into + targetExpression.toString(event, debug);
-    }
-
-    public static void register(SyntaxRegistry registry) {
-        registry.register(SyntaxRegistry.EFFECT, SyntaxInfo.simple(EffMoveFile.class, EffMoveFile::new,
-                "move [the] file [at] %path% [into:in]to %path%",
-                "move [the] (folder|directory) [at] %path% [into:in]to %path%"));
     }
 
 }

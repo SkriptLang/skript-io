@@ -1,9 +1,9 @@
 package org.skriptlang.skriptio.elements.file.expressions;
 
-import org.skriptlang.skript.registration.SyntaxRegistry;
-import org.skriptlang.skript.registration.SyntaxInfo;
-import ch.njol.skript.Skript;
-import ch.njol.skript.doc.*;
+import ch.njol.skript.doc.Description;
+import ch.njol.skript.doc.Example;
+import ch.njol.skript.doc.Name;
+import ch.njol.skript.doc.Since;
 import ch.njol.skript.lang.Expression;
 import ch.njol.skript.lang.SkriptParser;
 import ch.njol.skript.lang.util.SimpleExpression;
@@ -11,7 +11,8 @@ import ch.njol.util.Kleenean;
 import org.bukkit.event.Event;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import org.skriptlang.skriptio.SkriptIO;
+import org.skriptlang.skript.registration.SyntaxInfo;
+import org.skriptlang.skript.registration.SyntaxRegistry;
 import org.skriptlang.skriptio.utility.file.FileController;
 
 @Name("Line of File")
@@ -20,6 +21,14 @@ import org.skriptlang.skriptio.utility.file.FileController;
 @Example("broadcast line 1 of the current file")
 @Since("1.0.0")
 public class ExprLineOfFile extends SimpleExpression<String> {
+
+    public static void register(SyntaxRegistry registry) {
+        registry.register(SyntaxRegistry.EXPRESSION, SyntaxInfo.Expression.builder(ExprLineOfFile.class, String.class)
+                .supplier(ExprLineOfFile::new)
+                .priority(SyntaxInfo.SIMPLE)
+                .addPatterns("line %number% of %file%")
+                .build());
+    }
 
     private Expression<Number> lineExpression;
     private Expression<FileController> fileExpression;
@@ -60,14 +69,6 @@ public class ExprLineOfFile extends SimpleExpression<String> {
     @Override
     public @NotNull String toString(@Nullable Event event, boolean debug) {
         return "line " + " of " + fileExpression.toString(event, debug);
-    }
-
-    public static void register(SyntaxRegistry registry) {
-        registry.register(SyntaxRegistry.EXPRESSION, SyntaxInfo.Expression.builder(ExprLineOfFile.class, String.class)
-                .supplier(ExprLineOfFile::new)
-                .priority(SyntaxInfo.SIMPLE)
-                .addPatterns("line %number% of %file%")
-                .build());
     }
 
 }

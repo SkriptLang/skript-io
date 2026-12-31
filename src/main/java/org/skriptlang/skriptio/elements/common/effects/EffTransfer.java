@@ -1,9 +1,9 @@
 package org.skriptlang.skriptio.elements.common.effects;
 
-import org.skriptlang.skript.registration.SyntaxRegistry;
-import org.skriptlang.skript.registration.SyntaxInfo;
-import ch.njol.skript.Skript;
-import ch.njol.skript.doc.*;
+import ch.njol.skript.doc.Description;
+import ch.njol.skript.doc.Example;
+import ch.njol.skript.doc.Name;
+import ch.njol.skript.doc.Since;
 import ch.njol.skript.lang.Effect;
 import ch.njol.skript.lang.Expression;
 import ch.njol.skript.lang.SkriptParser;
@@ -11,10 +11,13 @@ import ch.njol.util.Kleenean;
 import org.bukkit.event.Event;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.skriptlang.skript.registration.SyntaxInfo;
+import org.skriptlang.skript.registration.SyntaxRegistry;
 import org.skriptlang.skriptio.SkriptIO;
 import org.skriptlang.skriptio.utility.Readable;
 import org.skriptlang.skriptio.utility.ResourceTransfer;
 import org.skriptlang.skriptio.utility.Writable;
+
 import java.io.File;
 import java.net.URI;
 
@@ -32,6 +35,12 @@ import java.net.URI;
         """)
 @Since("1.0.0")
 public class EffTransfer extends Effect {
+
+    public static void register(SyntaxRegistry registry) {
+        registry.register(SyntaxRegistry.EFFECT, SyntaxInfo.simple(EffTransfer.class, EffTransfer::new,
+                "transfer %readable% [in]to %writable%",
+                "transfer %path% [in]to %writable%"));
+    }
 
     private boolean path;
     private Expression<Readable> sourceExpression;
@@ -74,12 +83,6 @@ public class EffTransfer extends Effect {
     public @NotNull String toString(@Nullable Event event, boolean debug) {
         String part = path ? pathExpression.toString(event, debug) : sourceExpression.toString(event, debug);
         return "transfer " + part + " to " + targetExpression.toString(event, debug);
-    }
-
-    public static void register(SyntaxRegistry registry) {
-        registry.register(SyntaxRegistry.EFFECT, SyntaxInfo.simple(EffTransfer.class, EffTransfer::new,
-                "transfer %readable% [in]to %writable%",
-                "transfer %path% [in]to %writable%"));
     }
 
 }

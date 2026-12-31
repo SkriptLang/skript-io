@@ -2,11 +2,7 @@ package org.skriptlang.skriptio.utility;
 
 import org.skriptlang.skriptio.SkriptIO;
 
-import java.io.File;
-import java.io.FileInputStream;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.OutputStream;
+import java.io.*;
 
 public final class ResourceTransfer {
 

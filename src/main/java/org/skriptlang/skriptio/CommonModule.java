@@ -4,8 +4,11 @@ import org.skriptlang.skript.addon.AddonModule;
 import org.skriptlang.skript.addon.HierarchicalAddonModule;
 import org.skriptlang.skript.addon.SkriptAddon;
 import org.skriptlang.skriptio.elements.common.effects.*;
-import org.skriptlang.skriptio.elements.common.expressions.*;
-import org.skriptlang.skriptio.elements.common.sections.*;
+import org.skriptlang.skriptio.elements.common.expressions.ExprContentOfResource;
+import org.skriptlang.skriptio.elements.common.expressions.ExprErrorMessage;
+import org.skriptlang.skriptio.elements.common.sections.EffSecCatch;
+import org.skriptlang.skriptio.elements.common.sections.EffSecTry;
+import org.skriptlang.skriptio.elements.common.sections.SecRunOnIoThread;
 import org.skriptlang.skriptio.format.*;
 
 public final class CommonModule extends HierarchicalAddonModule {

@@ -1,9 +1,10 @@
 package org.skriptlang.skriptio.elements.common.effects;
 
-import org.skriptlang.skript.registration.SyntaxRegistry;
-import org.skriptlang.skript.registration.SyntaxInfo;
 import ch.njol.skript.Skript;
-import ch.njol.skript.doc.*;
+import ch.njol.skript.doc.Description;
+import ch.njol.skript.doc.Example;
+import ch.njol.skript.doc.Name;
+import ch.njol.skript.doc.Since;
 import ch.njol.skript.lang.Effect;
 import ch.njol.skript.lang.Expression;
 import ch.njol.skript.lang.Literal;
@@ -11,6 +12,8 @@ import ch.njol.skript.lang.SkriptParser;
 import ch.njol.util.Kleenean;
 import org.bukkit.event.Event;
 import org.jetbrains.annotations.NotNull;
+import org.skriptlang.skript.registration.SyntaxInfo;
+import org.skriptlang.skript.registration.SyntaxRegistry;
 import org.skriptlang.skriptio.SkriptIO;
 import org.skriptlang.skriptio.format.ErrorInfo;
 
@@ -27,6 +30,12 @@ No code after this error will be run, unless it was previously scheduled in the 
 @Example("throw a null pointer error")
 @Since("1.0.0")
 public class EffThrow extends Effect {
+
+    public static void register(SyntaxRegistry registry) {
+        registry.register(SyntaxRegistry.EFFECT, SyntaxInfo.simple(EffThrow.class, EffThrow::new,
+                "throw a[n] %*classinfo%",
+                "throw a[n] %*classinfo% with message %string%"));
+    }
 
     private boolean hasMessage;
     private ErrorInfo<?> errorType;
@@ -74,12 +83,6 @@ public class EffThrow extends Effect {
             return "throw an " + errorType.toString(event, debug) + " with message " + message.toString(event, debug);
         }
         return "throw an " + errorType.toString(event, debug);
-    }
-
-    public static void register(SyntaxRegistry registry) {
-        registry.register(SyntaxRegistry.EFFECT, SyntaxInfo.simple(EffThrow.class, EffThrow::new,
-                "throw a[n] %*classinfo%",
-                "throw a[n] %*classinfo% with message %string%"));
     }
 
 }

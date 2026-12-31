@@ -3,9 +3,11 @@ package org.skriptlang.skriptio;
 import org.skriptlang.skript.addon.AddonModule;
 import org.skriptlang.skript.addon.HierarchicalAddonModule;
 import org.skriptlang.skript.addon.SkriptAddon;
-import org.skriptlang.skriptio.elements.web.effects.*;
+import org.skriptlang.skriptio.elements.web.effects.EffAcceptResponse;
+import org.skriptlang.skriptio.elements.web.effects.EffCloseServer;
 import org.skriptlang.skriptio.elements.web.expressions.*;
-import org.skriptlang.skriptio.elements.web.sections.*;
+import org.skriptlang.skriptio.elements.web.sections.SecOpenRequest;
+import org.skriptlang.skriptio.elements.web.sections.SecOpenServer;
 
 public final class WebModule extends HierarchicalAddonModule {
 

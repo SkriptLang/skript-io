@@ -1,11 +1,15 @@
 package org.skriptlang.skriptio.elements.web.events;
 
-import ch.njol.skript.doc.*;
+import ch.njol.skript.doc.Description;
+import ch.njol.skript.doc.Example;
+import ch.njol.skript.doc.Name;
+import ch.njol.skript.doc.Since;
 import ch.njol.skript.lang.Literal;
 import ch.njol.skript.lang.SkriptEvent;
 import ch.njol.skript.lang.SkriptParser;
 import org.bukkit.event.Event;
 import org.jetbrains.annotations.NotNull;
+
 import static org.skriptlang.skriptio.elements.web.events.EvtVisitWebsite.*;
 
 @Name(NAME)

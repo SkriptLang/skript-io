@@ -1,10 +1,11 @@
 package org.skriptlang.skriptio.elements.web.expressions;
 
-import org.skriptlang.skript.registration.SyntaxRegistry;
-import org.skriptlang.skript.registration.SyntaxInfo;
 import ch.njol.skript.Skript;
 import ch.njol.skript.classes.Changer;
-import ch.njol.skript.doc.*;
+import ch.njol.skript.doc.Description;
+import ch.njol.skript.doc.Example;
+import ch.njol.skript.doc.Name;
+import ch.njol.skript.doc.Since;
 import ch.njol.skript.lang.Expression;
 import ch.njol.skript.lang.SkriptParser.ParseResult;
 import ch.njol.skript.lang.util.SimpleExpression;
@@ -13,7 +14,8 @@ import ch.njol.util.coll.CollectionUtils;
 import org.bukkit.event.Event;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import org.skriptlang.skriptio.SkriptIO;
+import org.skriptlang.skript.registration.SyntaxInfo;
+import org.skriptlang.skript.registration.SyntaxRegistry;
 import org.skriptlang.skriptio.elements.web.effects.EffAcceptResponse;
 import org.skriptlang.skriptio.elements.web.sections.SecAcceptResponse;
 import org.skriptlang.skriptio.event.VisitWebsiteEvent;
@@ -36,6 +38,16 @@ import org.skriptlang.skriptio.utility.web.Transaction;
     """)
 @Since("1.0.0")
 public class ExprStatusCode extends SimpleExpression<Number> {
+
+    public static void register(SyntaxRegistry registry) {
+        registry.register(SyntaxRegistry.EXPRESSION, SyntaxInfo.Expression.builder(ExprStatusCode.class, Number.class)
+                .supplier(ExprStatusCode::new)
+                .priority(SyntaxInfo.SIMPLE)
+                .addPatterns(
+                        "[the] status code",
+                        "([the] status code of %-response%|%-response%'[s] status code)")
+                .build());
+    }
 
     private @Nullable Expression<Transaction> response;
 
@@ -115,16 +127,6 @@ public class ExprStatusCode extends SimpleExpression<Number> {
             return "the status code of " + response.toString(event, debug);
         }
         return "the status code";
-    }
-
-    public static void register(SyntaxRegistry registry) {
-        registry.register(SyntaxRegistry.EXPRESSION, SyntaxInfo.Expression.builder(ExprStatusCode.class, Number.class)
-                .supplier(ExprStatusCode::new)
-                .priority(SyntaxInfo.SIMPLE)
-                .addPatterns(
-                        "[the] status code",
-                        "([the] status code of %-response%|%-response%'[s] status code)")
-                .build());
     }
 
 }

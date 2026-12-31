@@ -1,9 +1,9 @@
 package org.skriptlang.skriptio.elements.web.expressions;
 
-import org.skriptlang.skript.registration.SyntaxRegistry;
-import org.skriptlang.skript.registration.SyntaxInfo;
-import ch.njol.skript.Skript;
-import ch.njol.skript.doc.*;
+import ch.njol.skript.doc.Description;
+import ch.njol.skript.doc.Example;
+import ch.njol.skript.doc.Name;
+import ch.njol.skript.doc.Since;
 import ch.njol.skript.lang.Expression;
 import ch.njol.skript.lang.SkriptParser;
 import ch.njol.skript.lang.util.SimpleLiteral;
@@ -11,8 +11,10 @@ import ch.njol.util.Kleenean;
 import org.bukkit.event.Event;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import org.skriptlang.skriptio.SkriptIO;
+import org.skriptlang.skript.registration.SyntaxInfo;
+import org.skriptlang.skript.registration.SyntaxRegistry;
 import org.skriptlang.skriptio.utility.web.ContentType;
+
 import java.util.Arrays;
 
 @Name("Content Type")
@@ -23,6 +25,14 @@ import java.util.Arrays;
     """)
 @Since("1.0.0")
 public class LitContentType extends SimpleLiteral<String> {
+
+    public static void register(SyntaxRegistry registry) {
+        registry.register(SyntaxRegistry.EXPRESSION, SyntaxInfo.Expression.builder(LitContentType.class, String.class)
+                .supplier(LitContentType::new)
+                .priority(SyntaxInfo.SIMPLE)
+                .addPatterns(patterns())
+                .build());
+    }
 
     private static final ContentType[] contentTypes = ContentType.values();
     private static final String[] typeNames = Arrays.stream(contentTypes)
@@ -72,14 +82,6 @@ public class LitContentType extends SimpleLiteral<String> {
     @Override
     public @NotNull String toString(@Nullable Event event, boolean debug) {
         return type;
-    }
-
-    public static void register(SyntaxRegistry registry) {
-        registry.register(SyntaxRegistry.EXPRESSION, SyntaxInfo.Expression.builder(LitContentType.class, String.class)
-                .supplier(LitContentType::new)
-                .priority(SyntaxInfo.SIMPLE)
-                .addPatterns(patterns())
-                .build());
     }
 
 }

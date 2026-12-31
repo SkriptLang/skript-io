@@ -1,10 +1,11 @@
 package org.skriptlang.skriptio.elements.file.expressions;
 
-import org.skriptlang.skript.registration.SyntaxRegistry;
-import org.skriptlang.skript.registration.SyntaxInfo;
 import ch.njol.skript.Skript;
 import ch.njol.skript.classes.Changer;
-import ch.njol.skript.doc.*;
+import ch.njol.skript.doc.Description;
+import ch.njol.skript.doc.Example;
+import ch.njol.skript.doc.Name;
+import ch.njol.skript.doc.Since;
 import ch.njol.skript.lang.Expression;
 import ch.njol.skript.lang.SkriptParser;
 import ch.njol.skript.lang.util.SimpleExpression;
@@ -13,7 +14,8 @@ import ch.njol.util.coll.CollectionUtils;
 import org.bukkit.event.Event;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import org.skriptlang.skriptio.SkriptIO;
+import org.skriptlang.skript.registration.SyntaxInfo;
+import org.skriptlang.skript.registration.SyntaxRegistry;
 import org.skriptlang.skriptio.elements.file.sections.SecAccessFile;
 import org.skriptlang.skriptio.utility.file.FileController;
 
@@ -25,6 +27,14 @@ import org.skriptlang.skriptio.utility.file.FileController;
         """)
 @Since("1.0.0")
 public class ExprCurrentFile extends SimpleExpression<FileController> {
+
+    public static void register(SyntaxRegistry registry) {
+        registry.register(SyntaxRegistry.EXPRESSION, SyntaxInfo.Expression.builder(ExprCurrentFile.class, FileController.class)
+                .supplier(ExprCurrentFile::new)
+                .priority(SyntaxInfo.SIMPLE)
+                .addPatterns("[the] [(current|open)] file")
+                .build());
+    }
 
     @Override
     public boolean init(Expression<?> @NotNull [] expressions, int matchedPattern, Kleenean isDelayed,
@@ -101,14 +111,6 @@ public class ExprCurrentFile extends SimpleExpression<FileController> {
     @Override
     public @NotNull String toString(@Nullable Event e, boolean debug) {
         return "the file";
-    }
-
-    public static void register(SyntaxRegistry registry) {
-        registry.register(SyntaxRegistry.EXPRESSION, SyntaxInfo.Expression.builder(ExprCurrentFile.class, FileController.class)
-                .supplier(ExprCurrentFile::new)
-                .priority(SyntaxInfo.SIMPLE)
-                .addPatterns("[the] [(current|open)] file")
-                .build());
     }
 
 }

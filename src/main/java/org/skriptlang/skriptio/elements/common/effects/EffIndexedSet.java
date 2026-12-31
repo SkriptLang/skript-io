@@ -1,10 +1,10 @@
 package org.skriptlang.skriptio.elements.common.effects;
 
-import org.skriptlang.skript.registration.SyntaxRegistry;
-import org.skriptlang.skript.registration.SyntaxInfo;
-import ch.njol.skript.Skript;
 import ch.njol.skript.classes.ClassInfo;
-import ch.njol.skript.doc.*;
+import ch.njol.skript.doc.Description;
+import ch.njol.skript.doc.Example;
+import ch.njol.skript.doc.Name;
+import ch.njol.skript.doc.Since;
 import ch.njol.skript.lang.Expression;
 import ch.njol.skript.lang.Literal;
 import ch.njol.skript.lang.SkriptParser;
@@ -13,9 +13,11 @@ import ch.njol.util.Kleenean;
 import org.bukkit.event.Event;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import org.skriptlang.skriptio.SkriptIO;
+import org.skriptlang.skript.registration.SyntaxInfo;
+import org.skriptlang.skript.registration.SyntaxRegistry;
 import org.skriptlang.skriptio.format.FormatInfo;
 import org.skriptlang.skriptio.utility.Resource;
+
 import java.util.Map;
 
 @Name("Change: Indexed Set")
@@ -32,6 +34,12 @@ Used for converting resources from encoded formats (e.g. json, yaml) to indexed 
         """)
 @Since("1.0.0")
 public class EffIndexedSet extends EffEncode {
+
+    public static void register(SyntaxRegistry registry) {
+        registry.register(SyntaxRegistry.EFFECT, SyntaxInfo.simple(EffIndexedSet.class, EffIndexedSet::new,
+                "set %~objects% to [the] %*classinfo% content[s] of %resource%",
+                "set %~objects% to %resource%'[s] %*classinfo% content[s]"));
+    }
 
     private Expression<Resource> sourceExpression;
     private Variable<?> target;
@@ -67,12 +75,6 @@ public class EffIndexedSet extends EffEncode {
     public @NotNull String toString(@Nullable Event event, boolean debug) {
         return "set " + target.toString(event, debug) + " to the " +
             classInfo.getCodeName() + " contents of " + sourceExpression.toString(event, debug);
-    }
-
-    public static void register(SyntaxRegistry registry) {
-        registry.register(SyntaxRegistry.EFFECT, SyntaxInfo.simple(EffIndexedSet.class, EffIndexedSet::new,
-                "set %~objects% to [the] %*classinfo% content[s] of %resource%",
-                "set %~objects% to %resource%'[s] %*classinfo% content[s]"));
     }
 
 }

@@ -1,10 +1,10 @@
 package org.skriptlang.skriptio.elements.web.expressions;
 
-import org.skriptlang.skript.registration.SyntaxRegistry;
-import org.skriptlang.skript.registration.SyntaxInfo;
-import ch.njol.skript.Skript;
 import ch.njol.skript.classes.Changer;
-import ch.njol.skript.doc.*;
+import ch.njol.skript.doc.Description;
+import ch.njol.skript.doc.Example;
+import ch.njol.skript.doc.Name;
+import ch.njol.skript.doc.Since;
 import ch.njol.skript.lang.Expression;
 import ch.njol.skript.lang.SkriptParser;
 import ch.njol.skript.lang.util.SimpleExpression;
@@ -12,7 +12,8 @@ import ch.njol.util.Kleenean;
 import org.bukkit.event.Event;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import org.skriptlang.skriptio.SkriptIO;
+import org.skriptlang.skript.registration.SyntaxInfo;
+import org.skriptlang.skript.registration.SyntaxRegistry;
 import org.skriptlang.skriptio.event.VisitWebsiteEvent;
 import org.skriptlang.skriptio.utility.web.IncomingRequest;
 
@@ -35,6 +36,14 @@ import org.skriptlang.skriptio.utility.web.IncomingRequest;
     """)
 @Since("1.0.0")
 public class ExprIncomingRequest extends SimpleExpression<IncomingRequest> {
+
+    public static void register(SyntaxRegistry registry) {
+        registry.register(SyntaxRegistry.EXPRESSION, SyntaxInfo.Expression.builder(ExprIncomingRequest.class, IncomingRequest.class)
+                .supplier(ExprIncomingRequest::new)
+                .priority(SyntaxInfo.SIMPLE)
+                .addPatterns("[the] [incoming] request")
+                .build());
+    }
 
     @Override
     public boolean init(Expression<?> @NotNull [] expressions, int matchedPattern, @NotNull Kleenean isDelayed,
@@ -68,14 +77,6 @@ public class ExprIncomingRequest extends SimpleExpression<IncomingRequest> {
     @Override
     public @NotNull String toString(@Nullable Event event, boolean debug) {
         return "the incoming request";
-    }
-
-    public static void register(SyntaxRegistry registry) {
-        registry.register(SyntaxRegistry.EXPRESSION, SyntaxInfo.Expression.builder(ExprIncomingRequest.class, IncomingRequest.class)
-                .supplier(ExprIncomingRequest::new)
-                .priority(SyntaxInfo.SIMPLE)
-                .addPatterns("[the] [incoming] request")
-                .build());
     }
 
 }

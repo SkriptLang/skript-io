@@ -1,15 +1,16 @@
 package org.skriptlang.skriptio.elements.web.expressions;
 
-import org.skriptlang.skript.registration.SyntaxRegistry;
-import org.skriptlang.skript.registration.SyntaxInfo;
 import ch.njol.skript.classes.Changer;
-import ch.njol.skript.doc.*;
+import ch.njol.skript.doc.Description;
+import ch.njol.skript.doc.Example;
+import ch.njol.skript.doc.Name;
+import ch.njol.skript.doc.Since;
 import ch.njol.skript.expressions.base.SimplePropertyExpression;
 import ch.njol.util.coll.CollectionUtils;
 import org.bukkit.event.Event;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import org.skriptlang.skriptio.SkriptIO;
+import org.skriptlang.skript.registration.SyntaxRegistry;
 import org.skriptlang.skriptio.utility.web.Transaction;
 
 @Name("Content Type of Request/Response")
@@ -26,6 +27,13 @@ import org.skriptlang.skriptio.utility.web.Transaction;
     """)
 @Since("1.0.0")
 public class ExprContentTypeOfRequest extends SimplePropertyExpression<Transaction, String> {
+
+    public static void register(SyntaxRegistry registry) {
+        registry.register(SyntaxRegistry.EXPRESSION, infoBuilder(
+                        ExprContentTypeOfRequest.class, String.class, "content(-| )type", "transaction", false)
+                .supplier(ExprContentTypeOfRequest::new)
+                .build());
+    }
 
     @Override
     protected @NotNull String getPropertyName() {
@@ -67,13 +75,6 @@ public class ExprContentTypeOfRequest extends SimplePropertyExpression<Transacti
     @Override
     public boolean isSingle() {
         return true;
-    }
-
-    public static void register(SyntaxRegistry registry) {
-        registry.register(SyntaxRegistry.EXPRESSION, infoBuilder(
-                        ExprContentTypeOfRequest.class, String.class, "content(-| )type", "transaction", false)
-                .supplier(ExprContentTypeOfRequest::new)
-                .build());
     }
 
 }

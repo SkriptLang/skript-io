@@ -1,18 +1,21 @@
 package org.skriptlang.skriptio.elements.common.sections;
 
-import org.skriptlang.skript.registration.SyntaxRegistry;
-import org.skriptlang.skript.registration.SyntaxInfo;
 import ch.njol.skript.Skript;
 import ch.njol.skript.config.SectionNode;
-import ch.njol.skript.doc.*;
+import ch.njol.skript.doc.Description;
+import ch.njol.skript.doc.Example;
+import ch.njol.skript.doc.Name;
+import ch.njol.skript.doc.Since;
 import ch.njol.skript.lang.*;
 import ch.njol.skript.lang.parser.ParserInstance;
 import ch.njol.util.Kleenean;
 import org.bukkit.event.Event;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import org.skriptlang.skriptio.SkriptIO;
+import org.skriptlang.skript.registration.SyntaxInfo;
+import org.skriptlang.skript.registration.SyntaxRegistry;
 import org.skriptlang.skriptio.elements.common.effects.EffThrow;
+
 import java.io.IOError;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
@@ -60,6 +63,12 @@ import java.util.List;
     """)
 @Since("1.0.0")
 public class EffSecTry extends EffectSection {
+
+    public static void register(SyntaxRegistry registry) {
+        registry.register(SyntaxRegistry.SECTION, SyntaxInfo.simple(EffSecTry.class, EffSecTry::new,
+                "try",
+                "try to <.+>"));
+    }
 
     private static final Method walkMethod;
 
@@ -170,12 +179,6 @@ public class EffSecTry extends EffectSection {
             return "try to " + effect.toString(event, debug);
         }
         return "try";
-    }
-
-    public static void register(SyntaxRegistry registry) {
-        registry.register(SyntaxRegistry.SECTION, SyntaxInfo.simple(EffSecTry.class, EffSecTry::new,
-                "try",
-                "try to <.+>"));
     }
 
 }

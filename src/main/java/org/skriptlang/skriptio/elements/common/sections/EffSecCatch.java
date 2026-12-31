@@ -1,18 +1,21 @@
 package org.skriptlang.skriptio.elements.common.sections;
 
-import org.skriptlang.skript.registration.SyntaxRegistry;
-import org.skriptlang.skript.registration.SyntaxInfo;
 import ch.njol.skript.Skript;
 import ch.njol.skript.classes.Changer;
 import ch.njol.skript.classes.ClassInfo;
 import ch.njol.skript.config.SectionNode;
-import ch.njol.skript.doc.*;
+import ch.njol.skript.doc.Description;
+import ch.njol.skript.doc.Example;
+import ch.njol.skript.doc.Name;
+import ch.njol.skript.doc.Since;
 import ch.njol.skript.lang.*;
 import ch.njol.util.Kleenean;
 import org.bukkit.event.Event;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import org.skriptlang.skriptio.SkriptIO;
+import org.skriptlang.skript.registration.SyntaxInfo;
+import org.skriptlang.skript.registration.SyntaxRegistry;
+
 import java.util.List;
 
 @Name("Catch Error")
@@ -50,6 +53,12 @@ import java.util.List;
         """)
 @Since("1.0.0")
 public class EffSecCatch extends EffectSection {
+
+    public static void register(SyntaxRegistry registry) {
+        registry.register(SyntaxRegistry.SECTION, SyntaxInfo.simple(EffSecCatch.class, EffSecCatch::new,
+                "catch %~object%",
+                "catch [the|a[n]] %*classinfo% in %~object%"));
+    }
 
     /*
     Since Skript can't obtain the previous parsed TriggerItem unless the requester is a section,
@@ -155,12 +164,6 @@ public class EffSecCatch extends EffectSection {
             return "catch " + info.toString(event, debug) + " in " + catcher.toString(event, debug);
         }
         return "catch " + catcher.toString(event, debug);
-    }
-
-    public static void register(SyntaxRegistry registry) {
-        registry.register(SyntaxRegistry.SECTION, SyntaxInfo.simple(EffSecCatch.class, EffSecCatch::new,
-                "catch %~object%",
-                "catch [the|a[n]] %*classinfo% in %~object%"));
     }
 
 }
